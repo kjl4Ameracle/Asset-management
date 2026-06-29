@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AssetCore — Asset Management System</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <title>AssetCore — Asset Management</title>
     <style>
-        /* ─── DESIGN TOKENS ─── */
+        /* ─── TOKENS ─── */
         :root {
             --bg: #0F1117;
             --surface: #181C27;
@@ -22,9 +22,12 @@
             --text-faint: #454E65;
             --radius: 10px;
             --radius-lg: 16px;
-            --shadow: 0 4px 24px rgba(0,0,0,0.4);
-            --font-ui: 'Inter', system-ui, sans-serif;
-            --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+            --shadow: 0 4px 24px rgba(0,0,0,.4);
+            --font-ui: 'Inter',system-ui,sans-serif;
+            --font-mono: 'JetBrains Mono','Fira Code',monospace;
+            --sidebar-w: 240px;
+            --topbar-h: 56px;
+            --bottomnav-h: 60px;
         }
 
         *, *::before, *::after {
@@ -35,19 +38,24 @@
 
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
 
+        html, body {
+            height: 100%;
+            -webkit-tap-highlight-color: transparent;
+        }
+
         body {
             font-family: var(--font-ui);
             background: var(--bg);
             color: var(--text);
-            min-height: 100vh;
-            display: flex;
             font-size: 14px;
             line-height: 1.5;
+            display: flex;
+            overflow-x: hidden;
         }
 
-        /* ─── SIDEBAR ─── */
+        /* ══ SIDEBAR (desktop) ══ */
         .sidebar {
-            width: 240px;
+            width: var(--sidebar-w);
             background: var(--surface);
             border-right: 1px solid var(--border);
             display: flex;
@@ -56,36 +64,38 @@
             top: 0;
             left: 0;
             bottom: 0;
-            z-index: 100;
+            z-index: 300;
+            transition: transform .25s ease;
         }
 
         .sidebar-logo {
-            padding: 20px 20px 16px;
+            padding: 18px 20px 14px;
             border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
         }
 
-            .sidebar-logo .logo-mark {
-                font-size: 18px;
-                font-weight: 700;
-                letter-spacing: -0.5px;
-                color: var(--text);
+        .logo-mark {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: -.5px;
+        }
+
+            .logo-mark span {
+                color: var(--accent);
             }
 
-                .sidebar-logo .logo-mark span {
-                    color: var(--accent);
-                }
-
-            .sidebar-logo .logo-sub {
-                font-size: 11px;
-                color: var(--text-muted);
-                margin-top: 2px;
-                text-transform: uppercase;
-                letter-spacing: 1px;
-            }
+        .logo-sub {
+            font-size: 10px;
+            color: var(--text-muted);
+            margin-top: 2px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
 
         .nav-section {
-            padding: 12px 0;
+            padding: 10px 0;
             border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
         }
 
         .nav-label {
@@ -94,7 +104,7 @@
             text-transform: uppercase;
             letter-spacing: 1.2px;
             color: var(--text-faint);
-            padding: 0 20px 6px;
+            padding: 0 20px 5px;
         }
 
         .nav-item {
@@ -105,11 +115,13 @@
             cursor: pointer;
             color: var(--text-muted);
             font-weight: 500;
-            transition: all 0.15s;
+            transition: all .15s;
             border-left: 3px solid transparent;
+            -webkit-user-select: none;
+            user-select: none;
         }
 
-            .nav-item:hover {
+            .nav-item:hover, .nav-item:active {
                 background: var(--surface2);
                 color: var(--text);
             }
@@ -120,11 +132,11 @@
                 border-left-color: var(--accent);
             }
 
-            .nav-item .nav-icon {
-                font-size: 16px;
-                width: 20px;
-                text-align: center;
-            }
+        .nav-icon {
+            font-size: 16px;
+            width: 20px;
+            text-align: center;
+        }
 
         .nav-badge {
             margin-left: auto;
@@ -143,17 +155,14 @@
                 color: #000;
             }
 
-            .nav-badge.danger {
-                background: var(--danger);
-            }
-
         .sidebar-footer {
             margin-top: auto;
-            padding: 16px 20px;
+            padding: 14px 20px;
             border-top: 1px solid var(--border);
             display: flex;
             align-items: center;
             gap: 10px;
+            flex-shrink: 0;
         }
 
         .user-avatar {
@@ -164,15 +173,10 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 13px;
+            font-size: 12px;
             font-weight: 700;
             color: var(--accent);
             flex-shrink: 0;
-        }
-
-        .user-info {
-            flex: 1;
-            min-width: 0;
         }
 
         .user-name {
@@ -185,40 +189,78 @@
             color: var(--text-muted);
         }
 
-        /* ─── MAIN ─── */
+        /* ── sidebar overlay backdrop (mobile) ── */
+        .sidebar-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,.6);
+            z-index: 299;
+        }
+
+            .sidebar-backdrop.open {
+                display: block;
+            }
+
+        /* ══ MAIN ══ */
         .main {
-            margin-left: 240px;
+            margin-left: var(--sidebar-w);
             flex: 1;
             display: flex;
             flex-direction: column;
             min-height: 100vh;
         }
 
+        /* ══ TOPBAR ══ */
         .topbar {
             background: var(--surface);
             border-bottom: 1px solid var(--border);
-            padding: 0 28px;
-            height: 60px;
+            padding: 0 20px;
+            height: var(--topbar-h);
             display: flex;
             align-items: center;
-            gap: 16px;
+            gap: 12px;
             position: sticky;
             top: 0;
             z-index: 50;
         }
 
+        .hamburger {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 22px;
+            cursor: pointer;
+            padding: 4px 6px;
+            line-height: 1;
+            flex-shrink: 0;
+        }
+
         .page-title {
-            font-size: 16px;
+            font-size: 15px;
             font-weight: 600;
             flex: 1;
+            min-width: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         .topbar-actions {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
         }
 
+        .topbar-btn-text { /* shown on desktop */
+        }
+
+        .topbar-btn-icon {
+            display: none; /* shown on mobile */
+        }
+
+        /* ══ BUTTONS ══ */
         .btn {
             display: inline-flex;
             align-items: center;
@@ -229,7 +271,7 @@
             font-weight: 500;
             cursor: pointer;
             border: none;
-            transition: all 0.15s;
+            transition: all .15s;
             white-space: nowrap;
             font-family: var(--font-ui);
         }
@@ -239,7 +281,7 @@
             color: #fff;
         }
 
-            .btn-primary:hover {
+            .btn-primary:hover, .btn-primary:active {
                 background: #6fa0f9;
             }
 
@@ -249,7 +291,7 @@
             border: 1px solid var(--border);
         }
 
-            .btn-secondary:hover {
+            .btn-secondary:hover, .btn-secondary:active {
                 background: var(--border);
             }
 
@@ -259,7 +301,7 @@
             border: 1px solid #5C2020;
         }
 
-            .btn-danger:hover {
+            .btn-danger:active {
                 background: #5C2020;
             }
 
@@ -278,13 +320,14 @@
             padding: 7px 9px;
         }
 
-        /* ─── CONTENT AREA ─── */
+        /* ══ CONTENT ══ */
         .content {
-            padding: 28px;
+            padding: 20px;
             flex: 1;
+            padding-bottom: 24px;
         }
 
-        /* ─── VIEWS ─── */
+        /* ══ VIEWS ══ */
         .view {
             display: none;
         }
@@ -293,19 +336,19 @@
                 display: block;
             }
 
-        /* ─── STATS CARDS ─── */
+        /* ══ STATS ══ */
         .stats-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 16px;
-            margin-bottom: 28px;
+            grid-template-columns: repeat(auto-fit,minmax(160px,1fr));
+            gap: 12px;
+            margin-bottom: 20px;
         }
 
         .stat-card {
             background: var(--surface);
             border: 1px solid var(--border);
             border-radius: var(--radius-lg);
-            padding: 20px;
+            padding: 16px;
             position: relative;
             overflow: hidden;
         }
@@ -315,11 +358,11 @@
                 position: absolute;
                 top: 0;
                 right: 0;
-                width: 80px;
-                height: 80px;
+                width: 70px;
+                height: 70px;
                 border-radius: 50%;
-                filter: blur(30px);
-                opacity: 0.15;
+                filter: blur(28px);
+                opacity: .15;
             }
 
             .stat-card.blue::before {
@@ -343,17 +386,17 @@
             }
 
         .stat-label {
-            font-size: 12px;
+            font-size: 11px;
             color: var(--text-muted);
             text-transform: uppercase;
-            letter-spacing: 0.8px;
+            letter-spacing: .8px;
             font-weight: 500;
         }
 
         .stat-value {
-            font-size: 28px;
+            font-size: 24px;
             font-weight: 700;
-            margin: 6px 0 4px;
+            margin: 4px 0 3px;
         }
 
         .stat-card.blue .stat-value {
@@ -377,41 +420,41 @@
         }
 
         .stat-change {
-            font-size: 12px;
+            font-size: 11px;
             color: var(--text-muted);
         }
 
         .stat-icon {
             position: absolute;
-            top: 18px;
-            right: 18px;
-            font-size: 28px;
-            opacity: 0.25;
+            top: 14px;
+            right: 14px;
+            font-size: 24px;
+            opacity: .22;
         }
 
-        /* ─── SECTION HEADER ─── */
+        /* ══ SECTION HEADER ══ */
         .section-header {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-bottom: 16px;
-            gap: 12px;
+            margin-bottom: 14px;
+            gap: 10px;
             flex-wrap: wrap;
         }
 
         .section-title {
-            font-size: 15px;
+            font-size: 14px;
             font-weight: 600;
         }
 
         .section-controls {
             display: flex;
-            gap: 10px;
+            gap: 8px;
             align-items: center;
             flex-wrap: wrap;
         }
 
-        /* ─── SEARCH & FILTER ─── */
+        /* ══ SEARCH & FILTERS ══ */
         .search-wrap {
             position: relative;
         }
@@ -420,13 +463,13 @@
             background: var(--surface2);
             border: 1px solid var(--border);
             border-radius: var(--radius);
-            padding: 8px 12px 8px 34px;
+            padding: 8px 12px 8px 32px;
             color: var(--text);
             font-family: var(--font-ui);
             font-size: 13px;
-            width: 260px;
+            width: 240px;
             outline: none;
-            transition: border 0.15s;
+            transition: border .15s;
         }
 
             .search-input::placeholder {
@@ -439,11 +482,11 @@
 
         .search-icon {
             position: absolute;
-            left: 10px;
+            left: 9px;
             top: 50%;
             transform: translateY(-50%);
             color: var(--text-faint);
-            font-size: 15px;
+            font-size: 14px;
             pointer-events: none;
         }
 
@@ -451,7 +494,7 @@
             background: var(--surface2);
             border: 1px solid var(--border);
             border-radius: var(--radius);
-            padding: 8px 12px;
+            padding: 8px 10px;
             color: var(--text);
             font-family: var(--font-ui);
             font-size: 13px;
@@ -463,12 +506,29 @@
                 border-color: var(--accent);
             }
 
-        /* ─── TABLE ─── */
+        .filters-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+
+            .filters-row .search-input {
+                width: 100%;
+                flex: 1;
+                min-width: 0;
+            }
+
+        /* ══ TABLE (desktop) ══ */
         .table-wrap {
             background: var(--surface);
             border: 1px solid var(--border);
             border-radius: var(--radius-lg);
             overflow: hidden;
+        }
+
+        .scrollable {
+            overflow-x: auto;
         }
 
         table {
@@ -478,12 +538,12 @@
 
         thead th {
             background: var(--surface2);
-            padding: 11px 16px;
+            padding: 10px 14px;
             text-align: left;
             font-size: 11px;
             font-weight: 600;
             text-transform: uppercase;
-            letter-spacing: 0.8px;
+            letter-spacing: .8px;
             color: var(--text-muted);
             white-space: nowrap;
             cursor: pointer;
@@ -503,7 +563,7 @@
             }
 
         tbody td {
-            padding: 12px 16px;
+            padding: 11px 14px;
             font-size: 13px;
             vertical-align: middle;
         }
@@ -516,21 +576,114 @@
 
         .table-empty {
             text-align: center;
-            padding: 48px 16px;
+            padding: 40px 16px;
             color: var(--text-muted);
         }
 
             .table-empty .empty-icon {
-                font-size: 40px;
-                margin-bottom: 12px;
+                font-size: 36px;
+                margin-bottom: 10px;
             }
 
-        /* ─── BADGES / STATUS ─── */
+        /* ══ ASSET CARDS (mobile) ══ */
+        .asset-cards {
+            display: none;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .asset-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 14px;
+        }
+
+        .asset-card-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .asset-card-name {
+            font-weight: 600;
+            font-size: 14px;
+            line-height: 1.3;
+        }
+
+        .asset-card-id {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--accent);
+            margin-top: 2px;
+        }
+
+        .asset-card-rows {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px 12px;
+            margin-bottom: 10px;
+        }
+
+        .asset-card-row {
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+        }
+
+        .asset-card-key {
+            font-size: 10px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: .5px;
+        }
+
+        .asset-card-val {
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .asset-card-actions {
+            display: flex;
+            gap: 6px;
+        }
+
+            .asset-card-actions .btn {
+                flex: 1;
+                justify-content: center;
+            }
+
+        .dep-mini {
+            margin-top: 8px;
+        }
+
+        .dep-mini-bar {
+            height: 4px;
+            background: var(--border);
+            border-radius: 99px;
+            overflow: hidden;
+            margin-bottom: 3px;
+        }
+
+        .dep-mini-fill {
+            height: 100%;
+            border-radius: 99px;
+        }
+
+        .dep-mini-label {
+            font-size: 10px;
+            color: var(--text-muted);
+            font-family: var(--font-mono);
+        }
+
+        /* ══ BADGES ══ */
         .badge {
             display: inline-flex;
             align-items: center;
-            gap: 4px;
-            padding: 3px 9px;
+            gap: 3px;
+            padding: 3px 8px;
             border-radius: 20px;
             font-size: 11px;
             font-weight: 600;
@@ -539,7 +692,7 @@
 
             .badge::before {
                 content: '●';
-                font-size: 8px;
+                font-size: 7px;
             }
 
         .badge-available {
@@ -567,9 +720,9 @@
             color: var(--purple);
         }
 
-        /* ─── DEPRECIATION BAR ─── */
+        /* ══ DEP BAR (table) ══ */
         .dep-bar-wrap {
-            width: 120px;
+            width: 110px;
         }
 
         .dep-bar-track {
@@ -577,31 +730,68 @@
             background: var(--border);
             border-radius: 99px;
             overflow: hidden;
-            margin-bottom: 3px;
+            margin-bottom: 2px;
         }
 
         .dep-bar-fill {
             height: 100%;
             border-radius: 99px;
-            transition: width 0.3s;
+            transition: width .3s;
         }
 
         .dep-pct {
-            font-size: 11px;
+            font-size: 10px;
             color: var(--text-muted);
             font-family: var(--font-mono);
         }
 
-        /* ─── MODAL ─── */
+        /* ══ PAGINATION ══ */
+        .pagination {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 6px;
+            padding: 10px 14px;
+            border-top: 1px solid var(--border);
+            flex-wrap: wrap;
+        }
+
+        .pagination-info {
+            font-size: 12px;
+            color: var(--text-muted);
+            flex: 1;
+        }
+
+        .page-btn {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 5px 10px;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+            .page-btn:hover {
+                color: var(--text);
+            }
+
+            .page-btn.active {
+                background: var(--accent);
+                border-color: var(--accent);
+                color: #fff;
+            }
+
+        /* ══ MODAL ══ */
         .modal-overlay {
             display: none;
             position: fixed;
             inset: 0;
-            background: rgba(0,0,0,0.65);
-            z-index: 200;
-            align-items: center;
+            background: rgba(0,0,0,.65);
+            z-index: 400;
+            align-items: flex-end;
             justify-content: center;
-            padding: 20px;
+            padding: 0;
         }
 
             .modal-overlay.open {
@@ -611,24 +801,48 @@
         .modal {
             background: var(--surface);
             border: 1px solid var(--border);
-            border-radius: var(--radius-lg);
+            border-radius: var(--radius-lg) var(--radius-lg) 0 0;
             width: 100%;
-            max-width: 640px;
-            max-height: 90vh;
+            max-height: 92vh;
             overflow-y: auto;
             box-shadow: var(--shadow);
+            animation: slideUp .22s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(60px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
         }
 
         .modal-header {
-            padding: 20px 24px 16px;
+            padding: 16px 20px 13px;
             border-bottom: 1px solid var(--border);
             display: flex;
             align-items: center;
             justify-content: space-between;
+            position: sticky;
+            top: 0;
+            background: var(--surface);
+            z-index: 1;
+        }
+
+        .modal-drag {
+            width: 36px;
+            height: 4px;
+            background: var(--border);
+            border-radius: 99px;
+            margin: 0 auto 12px;
         }
 
         .modal-title {
-            font-size: 16px;
+            font-size: 15px;
             font-weight: 600;
         }
 
@@ -647,32 +861,35 @@
             }
 
         .modal-body {
-            padding: 20px 24px;
+            padding: 16px 20px;
         }
 
         .modal-footer {
-            padding: 16px 24px;
+            padding: 12px 20px;
             border-top: 1px solid var(--border);
             display: flex;
             justify-content: flex-end;
             gap: 10px;
+            position: sticky;
+            bottom: 0;
+            background: var(--surface);
         }
 
-        /* ─── FORM ─── */
+        /* ══ FORM ══ */
         .form-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 16px;
+            gap: 14px;
         }
 
         .form-group {
             display: flex;
             flex-direction: column;
-            gap: 6px;
+            gap: 5px;
         }
 
             .form-group.full {
-                grid-column: 1 / -1;
+                grid-column: 1/-1;
             }
 
         .form-label {
@@ -685,12 +902,12 @@
             background: var(--surface2);
             border: 1px solid var(--border);
             border-radius: var(--radius);
-            padding: 9px 12px;
+            padding: 10px 12px;
             color: var(--text);
             font-family: var(--font-ui);
-            font-size: 13px;
+            font-size: 14px; /* 14px prevents iOS zoom */
             outline: none;
-            transition: border 0.15s;
+            transition: border .15s;
             width: 100%;
         }
 
@@ -703,28 +920,26 @@
             min-height: 80px;
         }
 
-        .form-hint {
-            font-size: 11px;
-            color: var(--text-faint);
-        }
-
-        /* ─── TABS ─── */
+        /* ══ TABS ══ */
         .tabs {
             display: flex;
-            gap: 0;
             border-bottom: 1px solid var(--border);
-            margin-bottom: 20px;
+            margin-bottom: 16px;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
         }
 
         .tab {
-            padding: 10px 18px;
+            padding: 9px 16px;
             cursor: pointer;
             font-size: 13px;
             font-weight: 500;
             color: var(--text-muted);
             border-bottom: 2px solid transparent;
             margin-bottom: -1px;
-            transition: all 0.15s;
+            transition: all .15s;
+            white-space: nowrap;
+            flex-shrink: 0;
         }
 
             .tab:hover {
@@ -736,25 +951,25 @@
                 border-bottom-color: var(--accent);
             }
 
-        /* ─── DEPRECIATION VIEW ─── */
+        /* ══ DEPRECIATION CARDS ══ */
         .dep-cards {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-            gap: 16px;
+            grid-template-columns: repeat(auto-fill,minmax(280px,1fr));
+            gap: 14px;
         }
 
         .dep-card {
             background: var(--surface);
             border: 1px solid var(--border);
             border-radius: var(--radius-lg);
-            padding: 18px;
+            padding: 16px;
         }
 
         .dep-card-header {
             display: flex;
             justify-content: space-between;
             align-items: flex-start;
-            margin-bottom: 14px;
+            margin-bottom: 12px;
         }
 
         .dep-card-name {
@@ -770,17 +985,18 @@
         }
 
         .dep-method {
-            font-size: 11px;
+            font-size: 10px;
             color: var(--purple);
             background: #1E1A2D;
-            padding: 3px 8px;
+            padding: 3px 7px;
             border-radius: 6px;
+            white-space: nowrap;
         }
 
         .dep-row {
             display: flex;
             justify-content: space-between;
-            margin-bottom: 8px;
+            margin-bottom: 7px;
             font-size: 12px;
         }
 
@@ -802,11 +1018,11 @@
             }
 
         .dep-full-bar {
-            height: 8px;
+            height: 7px;
             background: var(--border);
             border-radius: 99px;
             overflow: hidden;
-            margin-top: 12px;
+            margin-top: 10px;
         }
 
         .dep-full-fill {
@@ -822,51 +1038,41 @@
             margin-top: 4px;
         }
 
-        /* ─── AVAILABILITY SEARCH ─── */
+        /* ══ AVAILABILITY ══ */
         .avail-hero {
             background: var(--surface);
             border: 1px solid var(--border);
             border-radius: var(--radius-lg);
-            padding: 28px;
-            margin-bottom: 24px;
+            padding: 20px;
+            margin-bottom: 18px;
         }
 
             .avail-hero h2 {
-                font-size: 18px;
+                font-size: 16px;
                 font-weight: 700;
-                margin-bottom: 6px;
+                margin-bottom: 4px;
             }
 
             .avail-hero p {
                 color: var(--text-muted);
-                margin-bottom: 20px;
-            }
-
-        .avail-search-row {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-            .avail-search-row .search-input {
-                width: 320px;
-                flex: 1;
+                margin-bottom: 16px;
+                font-size: 13px;
             }
 
         .avail-results {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-            gap: 16px;
+            grid-template-columns: repeat(auto-fill,minmax(260px,1fr));
+            gap: 12px;
         }
 
         .avail-card {
             background: var(--surface);
             border: 1px solid var(--border);
             border-radius: var(--radius-lg);
-            padding: 18px;
+            padding: 16px;
             display: flex;
             flex-direction: column;
-            gap: 10px;
+            gap: 8px;
         }
 
         .avail-card-header {
@@ -877,6 +1083,7 @@
 
         .avail-card-name {
             font-weight: 600;
+            font-size: 13px;
         }
 
         .avail-card-detail {
@@ -889,51 +1096,51 @@
                 font-weight: 500;
             }
 
-        /* ─── REPORTS ─── */
+        /* ══ REPORTS ══ */
         .report-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 16px;
+            gap: 14px;
         }
 
         .report-card {
             background: var(--surface);
             border: 1px solid var(--border);
             border-radius: var(--radius-lg);
-            padding: 20px;
+            padding: 16px;
         }
 
         .report-card-title {
-            font-size: 13px;
+            font-size: 12px;
             font-weight: 600;
-            margin-bottom: 16px;
+            margin-bottom: 14px;
             color: var(--text-muted);
             text-transform: uppercase;
-            letter-spacing: 0.8px;
+            letter-spacing: .8px;
         }
 
         .bar-chart {
             display: flex;
             flex-direction: column;
-            gap: 10px;
+            gap: 9px;
         }
 
         .bar-item {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
         }
 
         .bar-label {
-            font-size: 12px;
-            width: 90px;
+            font-size: 11px;
+            width: 80px;
             flex-shrink: 0;
             color: var(--text-muted);
         }
 
         .bar-track {
             flex: 1;
-            height: 8px;
+            height: 7px;
             background: var(--border);
             border-radius: 99px;
             overflow: hidden;
@@ -945,24 +1152,23 @@
         }
 
         .bar-value {
-            font-size: 12px;
+            font-size: 11px;
             font-family: var(--font-mono);
-            width: 50px;
+            width: 44px;
             text-align: right;
             flex-shrink: 0;
         }
 
-        /* ─── AUDIT LOG ─── */
+        /* ══ AUDIT ══ */
         .audit-list {
             display: flex;
             flex-direction: column;
-            gap: 0;
         }
 
         .audit-item {
             display: flex;
-            gap: 14px;
-            padding: 12px 0;
+            gap: 12px;
+            padding: 11px 0;
             border-bottom: 1px solid var(--border);
             align-items: flex-start;
         }
@@ -1002,11 +1208,11 @@
             margin-top: 2px;
         }
 
-        /* ─── TOAST ─── */
+        /* ══ TOAST ══ */
         .toast-container {
             position: fixed;
-            bottom: 24px;
-            right: 24px;
+            bottom: 80px;
+            right: 16px;
             z-index: 999;
             display: flex;
             flex-direction: column;
@@ -1018,16 +1224,16 @@
             background: var(--surface2);
             border: 1px solid var(--border);
             border-radius: var(--radius);
-            padding: 12px 16px;
+            padding: 11px 14px;
             font-size: 13px;
             font-weight: 500;
-            min-width: 220px;
-            max-width: 340px;
+            min-width: 180px;
+            max-width: 300px;
             box-shadow: var(--shadow);
             display: flex;
             align-items: center;
-            gap: 10px;
-            animation: slideIn 0.2s ease;
+            gap: 8px;
+            animation: slideIn .2s ease;
             pointer-events: all;
         }
 
@@ -1046,7 +1252,7 @@
         @keyframes slideIn {
             from {
                 opacity: 0;
-                transform: translateY(10px);
+                transform: translateY(8px);
             }
 
             to {
@@ -1055,20 +1261,20 @@
             }
         }
 
-        /* ─── DETAIL PANEL ─── */
+        /* ══ DETAIL PANEL ══ */
         .detail-section {
-            margin-bottom: 20px;
+            margin-bottom: 18px;
         }
 
         .detail-section-title {
-            font-size: 11px;
+            font-size: 10px;
             font-weight: 600;
             text-transform: uppercase;
             letter-spacing: 1px;
             color: var(--text-faint);
-            margin-bottom: 10px;
+            margin-bottom: 8px;
             border-bottom: 1px solid var(--border);
-            padding-bottom: 6px;
+            padding-bottom: 5px;
         }
 
         .detail-grid {
@@ -1093,10 +1299,10 @@
             font-weight: 500;
         }
 
-        /* ─── MISC ─── */
+        /* ══ MISC ══ */
         .chip {
             display: inline-block;
-            padding: 2px 8px;
+            padding: 2px 7px;
             border-radius: 6px;
             font-size: 11px;
             font-weight: 500;
@@ -1105,125 +1311,273 @@
             color: var(--text-muted);
         }
 
-        .text-right {
-            text-align: right;
-        }
-
         .text-muted {
             color: var(--text-muted);
         }
 
-        .mb-4 {
-            margin-bottom: 4px;
-        }
-
-        .mb-8 {
-            margin-bottom: 8px;
-        }
-
-        .mb-16 {
-            margin-bottom: 16px;
-        }
-
-        .flex {
-            display: flex;
-        }
-
-        .items-center {
-            align-items: center;
-        }
-
-        .gap-8 {
-            gap: 8px;
-        }
-
-        .pagination {
-            display: flex;
-            align-items: center;
-            justify-content: flex-end;
-            gap: 8px;
-            padding: 12px 16px;
+        /* ══ BOTTOM NAV (mobile only) ══ */
+        .bottom-nav {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--surface);
             border-top: 1px solid var(--border);
+            z-index: 200;
+            padding: 6px 0 env(safe-area-inset-bottom,0);
+            height: var(--bottomnav-h);
         }
 
-        .pagination-info {
-            font-size: 12px;
-            color: var(--text-muted);
+        .bottom-nav-inner {
+            display: flex;
+            align-items: stretch;
+            height: 100%;
+        }
+
+        .bnav-item {
             flex: 1;
-        }
-
-        .page-btn {
-            background: var(--surface2);
-            border: 1px solid var(--border);
-            border-radius: 6px;
-            padding: 5px 10px;
-            color: var(--text-muted);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
             cursor: pointer;
-            font-size: 12px;
+            color: var(--text-faint);
+            transition: color .15s;
+            padding: 4px 2px;
+            font-size: 10px;
+            font-weight: 500;
         }
 
-            .page-btn:hover {
-                color: var(--text);
+            .bnav-item.active {
+                color: var(--accent);
             }
 
-            .page-btn.active {
-                background: var(--accent);
-                border-color: var(--accent);
-                color: #fff;
+        .bnav-icon {
+            font-size: 20px;
+            line-height: 1;
+        }
+
+        .bnav-item:active {
+            background: var(--surface2);
+        }
+
+        /* ══ FAB (mobile) ══ */
+        .fab {
+            display: none;
+            position: fixed;
+            bottom: calc(var(--bottomnav-h) + 14px);
+            right: 16px;
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: var(--accent);
+            color: #fff;
+            font-size: 26px;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 16px rgba(79,142,247,.4);
+            z-index: 150;
+            align-items: center;
+            justify-content: center;
+            transition: transform .15s;
+        }
+
+            .fab:active {
+                transform: scale(.93);
             }
 
-        .scrollable {
-            overflow-x: auto;
+        /* ══ RESPONSIVE ══ */
+        @media(max-width:768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+                .sidebar.mobile-open {
+                    transform: translateX(0);
+                }
+
+            .main {
+                margin-left: 0;
+            }
+
+            .hamburger {
+                display: flex;
+            }
+
+            .topbar {
+                padding: 0 14px;
+                height: 52px;
+            }
+
+            .topbar-btn-text {
+                display: none;
+            }
+
+            .topbar-actions .btn-secondary {
+                display: none;
+            }
+            /* hide import/export on mobile - in FAB menu */
+            .content {
+                padding: 14px;
+                padding-bottom: calc(var(--bottomnav-h) + 14px);
+            }
+
+            .bottom-nav {
+                display: flex;
+            }
+
+            .fab {
+                display: flex;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+            }
+
+            .stat-value {
+                font-size: 20px;
+            }
+            /* Show card layout, hide table */
+            .desktop-table {
+                display: none !important;
+            }
+
+            .asset-cards {
+                display: flex;
+            }
+
+            .filters-row {
+                gap: 6px;
+            }
+
+                .filters-row .search-input {
+                    width: 100%;
+                }
+
+                .filters-row .filter-select {
+                    flex: 1;
+                    min-width: 0;
+                    font-size: 12px;
+                    padding: 8px 6px;
+                }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-group.full {
+                grid-column: auto;
+            }
+
+            .report-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .dep-cards {
+                grid-template-columns: 1fr;
+            }
+
+            .avail-results {
+                grid-template-columns: 1fr;
+            }
+
+            .detail-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-overlay {
+                align-items: flex-end;
+                padding: 0;
+            }
+
+            .modal {
+                border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+                max-height: 95vh;
+            }
+
+            .toast-container {
+                bottom: calc(var(--bottomnav-h) + 10px);
+                right: 12px;
+                left: 12px;
+            }
+
+            .toast {
+                min-width: 0;
+                width: 100%;
+                max-width: none;
+            }
+
+            .section-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .section-controls {
+                width: 100%;
+            }
+        }
+
+        @media(min-width:769px) {
+            .toast-container {
+                bottom: 24px;
+                right: 24px;
+            }
         }
     </style>
 </head>
 <body>
 
+    <!-- SIDEBAR BACKDROP -->
+    <div class="sidebar-backdrop" id="sidebar-backdrop" onclick="closeSidebar()"></div>
+
     <!-- SIDEBAR -->
-    <nav class="sidebar">
+    <nav class="sidebar" id="sidebar">
         <div class="sidebar-logo">
             <div class="logo-mark">Asset<span>Core</span></div>
-            <div class="logo-sub">Asset Management System</div>
+            <div class="logo-sub">Asset Management</div>
         </div>
-        <div class="nav-section">
-            <div class="nav-label">Overview</div>
-            <div class="nav-item active" onclick="navigate('dashboard')"><span class="nav-icon">⊞</span> Dashboard</div>
-            <div class="nav-item" onclick="navigate('availability')"><span class="nav-icon">🔍</span> Availability Search</div>
-        </div>
-        <div class="nav-section">
-            <div class="nav-label">Assets</div>
-            <div class="nav-item" onclick="navigate('assets')"><span class="nav-icon">📦</span> All Assets <span class="nav-badge" id="nb-total">0</span></div>
-            <div class="nav-item" onclick="navigate('assets','available')"><span class="nav-icon">✅</span> Available</div>
-            <div class="nav-item" onclick="navigate('assets','assigned')"><span class="nav-icon">👤</span> Assigned</div>
-            <div class="nav-item" onclick="navigate('assets','maintenance')"><span class="nav-icon">🔧</span> Maintenance <span class="nav-badge warn" id="nb-maint">0</span></div>
-            <div class="nav-item" onclick="navigate('assets','retired')"><span class="nav-icon">🗄</span> Retired</div>
-        </div>
-        <div class="nav-section">
-            <div class="nav-label">Finance</div>
-            <div class="nav-item" onclick="navigate('depreciation')"><span class="nav-icon">📉</span> Depreciation</div>
-            <div class="nav-item" onclick="navigate('reports')"><span class="nav-icon">📊</span> Reports</div>
-        </div>
-        <div class="nav-section">
-            <div class="nav-label">Activity</div>
-            <div class="nav-item" onclick="navigate('audit')"><span class="nav-icon">📋</span> Audit Log</div>
+        <div style="overflow-y:auto;flex:1;display:flex;flex-direction:column;">
+            <div class="nav-section">
+                <div class="nav-label">Overview</div>
+                <div class="nav-item active" onclick="navigate('dashboard');closeSidebar()"><span class="nav-icon">⊞</span> Dashboard</div>
+                <div class="nav-item" onclick="navigate('availability');closeSidebar()"><span class="nav-icon">🔍</span> Availability Search</div>
+            </div>
+            <div class="nav-section">
+                <div class="nav-label">Assets</div>
+                <div class="nav-item" onclick="navigate('assets');closeSidebar()"><span class="nav-icon">📦</span> All Assets <span class="nav-badge" id="nb-total">0</span></div>
+                <div class="nav-item" onclick="navigate('assets','available');closeSidebar()"><span class="nav-icon">✅</span> Available</div>
+                <div class="nav-item" onclick="navigate('assets','assigned');closeSidebar()"><span class="nav-icon">👤</span> Assigned</div>
+                <div class="nav-item" onclick="navigate('assets','maintenance');closeSidebar()"><span class="nav-icon">🔧</span> Maintenance <span class="nav-badge warn" id="nb-maint">0</span></div>
+                <div class="nav-item" onclick="navigate('assets','retired');closeSidebar()"><span class="nav-icon">🗄</span> Retired</div>
+            </div>
+            <div class="nav-section">
+                <div class="nav-label">Finance</div>
+                <div class="nav-item" onclick="navigate('depreciation');closeSidebar()"><span class="nav-icon">📉</span> Depreciation</div>
+                <div class="nav-item" onclick="navigate('reports');closeSidebar()"><span class="nav-icon">📊</span> Reports</div>
+            </div>
+            <div class="nav-section">
+                <div class="nav-label">Activity</div>
+                <div class="nav-item" onclick="navigate('audit');closeSidebar()"><span class="nav-icon">📋</span> Audit Log</div>
+            </div>
         </div>
         <div class="sidebar-footer">
             <div class="user-avatar">AD</div>
-            <div class="user-info">
-                <div class="user-name">Admin</div>
-                <div class="user-role">Asset Manager</div>
-            </div>
+            <div class="user-info"><div class="user-name">Admin</div><div class="user-role">Asset Manager</div></div>
         </div>
     </nav>
 
     <!-- MAIN -->
     <div class="main">
         <div class="topbar">
+            <button class="hamburger" onclick="toggleSidebar()">☰</button>
             <div class="page-title" id="page-title">Dashboard</div>
             <div class="topbar-actions">
-                <button class="btn btn-secondary btn-sm" onclick="openImport()">⬆ Import</button>
-                <button class="btn btn-secondary btn-sm" onclick="exportCSV()">⬇ Export CSV</button>
-                <button class="btn btn-primary" onclick="openAddModal()">+ Add Asset</button>
+                <button class="btn btn-secondary btn-sm topbar-btn-text" onclick="openImport()">⬆ Import</button>
+                <button class="btn btn-secondary btn-sm topbar-btn-text" onclick="exportCSV()">⬇ Export</button>
+                <button class="btn btn-primary btn-sm" onclick="openAddModal()"><span class="topbar-btn-text">+ Add Asset</span><span class="topbar-btn-icon" style="display:none">+</span></button>
             </div>
         </div>
 
@@ -1232,107 +1586,70 @@
             <!-- ═══ DASHBOARD ═══ -->
             <div class="view active" id="view-dashboard">
                 <div class="stats-grid">
-                    <div class="stat-card blue">
-                        <div class="stat-icon">📦</div>
-                        <div class="stat-label">Total Assets</div>
-                        <div class="stat-value" id="s-total">0</div>
-                        <div class="stat-change">All registered assets</div>
-                    </div>
-                    <div class="stat-card green">
-                        <div class="stat-icon">✅</div>
-                        <div class="stat-label">Available</div>
-                        <div class="stat-value" id="s-available">0</div>
-                        <div class="stat-change">Ready to assign</div>
-                    </div>
-                    <div class="stat-card yellow">
-                        <div class="stat-icon">🔧</div>
-                        <div class="stat-label">In Maintenance</div>
-                        <div class="stat-value" id="s-maintenance">0</div>
-                        <div class="stat-change">Under service</div>
-                    </div>
-                    <div class="stat-card red">
-                        <div class="stat-icon">💰</div>
-                        <div class="stat-label">Total Book Value</div>
-                        <div class="stat-value" id="s-value">₱0</div>
-                        <div class="stat-change">Current net value</div>
-                    </div>
-                    <div class="stat-card purple">
-                        <div class="stat-icon">📉</div>
-                        <div class="stat-label">Total Depreciation</div>
-                        <div class="stat-value" id="s-dep">₱0</div>
-                        <div class="stat-change">Accumulated loss</div>
-                    </div>
+                    <div class="stat-card blue"><div class="stat-icon">📦</div><div class="stat-label">Total Assets</div><div class="stat-value" id="s-total">0</div><div class="stat-change">All registered</div></div>
+                    <div class="stat-card green"><div class="stat-icon">✅</div><div class="stat-label">Available</div><div class="stat-value" id="s-available">0</div><div class="stat-change">Ready to assign</div></div>
+                    <div class="stat-card yellow"><div class="stat-icon">🔧</div><div class="stat-label">Maintenance</div><div class="stat-value" id="s-maintenance">0</div><div class="stat-change">Under service</div></div>
+                    <div class="stat-card red"><div class="stat-icon">💰</div><div class="stat-label">Book Value</div><div class="stat-value" id="s-value">₱0</div><div class="stat-change">Net value</div></div>
+                    <div class="stat-card purple"><div class="stat-icon">📉</div><div class="stat-label">Depreciation</div><div class="stat-value" id="s-dep">₱0</div><div class="stat-change">Accumulated</div></div>
                 </div>
-
-                <!-- Recent Assets -->
                 <div class="section-header">
                     <div class="section-title">Recent Assets</div>
                     <button class="btn btn-secondary btn-sm" onclick="navigate('assets')">View All →</button>
                 </div>
-                <div class="table-wrap scrollable">
+                <!-- Desktop table -->
+                <div class="table-wrap scrollable desktop-table">
                     <table>
-                        <thead>
-                            <tr>
-                                <th>Asset ID</th>
-                                <th>Name</th>
-                                <th>Category</th>
-                                <th>Status</th>
-                                <th>Assigned To</th>
-                                <th>Book Value</th>
-                                <th>Actions</th>
-                            </tr>
-                        </thead>
+                        <thead><tr><th>Asset ID</th><th>Name</th><th>Category</th><th>Status</th><th>Assigned To</th><th>Book Value</th><th>Actions</th></tr></thead>
                         <tbody id="dashboard-table"></tbody>
                     </table>
                 </div>
+                <!-- Mobile cards -->
+                <div class="asset-cards" id="dashboard-cards"></div>
             </div>
 
-            <!-- ═══ ASSETS VIEW ═══ -->
+            <!-- ═══ ASSETS ═══ -->
             <div class="view" id="view-assets">
-                <div class="section-header">
-                    <div class="section-controls">
-                        <div class="search-wrap">
-                            <span class="search-icon">🔍</span>
-                            <input class="search-input" id="asset-search" placeholder="Search by name, ID, serial…" oninput="filterAssets()">
-                        </div>
-                        <select class="filter-select" id="filter-status" onchange="filterAssets()">
-                            <option value="">All Statuses</option>
-                            <option value="available">Available</option>
-                            <option value="assigned">Assigned</option>
-                            <option value="maintenance">Maintenance</option>
-                            <option value="retired">Retired</option>
-                            <option value="lost">Lost</option>
-                        </select>
-                        <select class="filter-select" id="filter-cat" onchange="filterAssets()">
-                            <option value="">All Categories</option>
-                            <option value="Hardware">Hardware</option>
-                            <option value="Software">Software</option>
-                            <option value="Furniture">Furniture</option>
-                            <option value="Vehicle">Vehicle</option>
-                            <option value="Equipment">Equipment</option>
-                            <option value="Other">Other</option>
-                        </select>
-                        <select class="filter-select" id="filter-loc" onchange="filterAssets()">
-                            <option value="">All Locations</option>
-                        </select>
+                <div class="filters-row">
+                    <div class="search-wrap" style="flex:1;min-width:0;">
+                        <span class="search-icon">🔍</span>
+                        <input class="search-input" id="asset-search" placeholder="Search name, ID, serial…" oninput="filterAssets()">
                     </div>
-                    <div class="section-controls">
-                        <span class="text-muted" id="asset-count" style="font-size:12px;"></span>
-                        <button class="btn btn-primary btn-sm" onclick="openAddModal()">+ Add Asset</button>
-                    </div>
+                    <select class="filter-select" id="filter-status" onchange="filterAssets()">
+                        <option value="">All Status</option>
+                        <option value="available">Available</option>
+                        <option value="assigned">Assigned</option>
+                        <option value="maintenance">Maintenance</option>
+                        <option value="retired">Retired</option>
+                        <option value="lost">Lost</option>
+                    </select>
+                    <select class="filter-select" id="filter-cat" onchange="filterAssets()">
+                        <option value="">All Categories</option>
+                        <option value="Hardware">Hardware</option>
+                        <option value="Software">Software</option>
+                        <option value="Furniture">Furniture</option>
+                        <option value="Vehicle">Vehicle</option>
+                        <option value="Equipment">Equipment</option>
+                        <option value="Other">Other</option>
+                    </select>
+                    <select class="filter-select" id="filter-loc" onchange="filterAssets()"><option value="">All Locations</option></select>
                 </div>
-                <div class="table-wrap scrollable">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                    <span class="text-muted" id="asset-count" style="font-size:12px;"></span>
+                    <button class="btn btn-primary btn-sm desktop-table" onclick="openAddModal()">+ Add Asset</button>
+                </div>
+                <!-- Desktop table -->
+                <div class="table-wrap scrollable desktop-table">
                     <table>
                         <thead>
                             <tr>
-                                <th onclick="sortAssets('id')">Asset ID ↕</th>
+                                <th onclick="sortAssets('id')">ID ↕</th>
                                 <th onclick="sortAssets('name')">Name ↕</th>
                                 <th onclick="sortAssets('category')">Category ↕</th>
-                                <th>Serial No.</th>
+                                <th>Serial</th>
                                 <th onclick="sortAssets('status')">Status ↕</th>
-                                <th onclick="sortAssets('assignedTo')">Assigned To ↕</th>
+                                <th onclick="sortAssets('assignedTo')">Assigned ↕</th>
                                 <th>Location</th>
-                                <th onclick="sortAssets('purchaseDate')">Purchase Date ↕</th>
+                                <th onclick="sortAssets('purchaseDate')">Date ↕</th>
                                 <th onclick="sortAssets('purchaseCost')">Cost ↕</th>
                                 <th>Book Value</th>
                                 <th>Depreciation</th>
@@ -1341,22 +1658,25 @@
                         </thead>
                         <tbody id="assets-table"></tbody>
                     </table>
-                    <div class="pagination">
-                        <div class="pagination-info" id="pagination-info"></div>
-                        <div id="pagination-btns"></div>
-                    </div>
+                    <div class="pagination"><div class="pagination-info" id="pagination-info"></div><div id="pagination-btns"></div></div>
+                </div>
+                <!-- Mobile cards -->
+                <div class="asset-cards" id="assets-cards"></div>
+                <div class="pagination" id="mobile-pagination" style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);margin-top:10px;display:none;">
+                    <div class="pagination-info" id="mobile-pagination-info"></div>
+                    <div id="mobile-pagination-btns"></div>
                 </div>
             </div>
 
-            <!-- ═══ AVAILABILITY SEARCH ═══ -->
+            <!-- ═══ AVAILABILITY ═══ -->
             <div class="view" id="view-availability">
                 <div class="avail-hero">
-                    <h2>🔍 Equipment Availability Search</h2>
-                    <p>Search for assets by name, category, or location to check real-time availability status.</p>
-                    <div class="avail-search-row">
-                        <div class="search-wrap" style="flex:1">
+                    <h2>🔍 Availability Search</h2>
+                    <p>Check real-time status of equipment.</p>
+                    <div class="filters-row">
+                        <div class="search-wrap" style="flex:1;min-width:0;">
                             <span class="search-icon">🔍</span>
-                            <input class="search-input" id="avail-search" placeholder="Search equipment, category, location…" oninput="searchAvailability()" style="width:100%">
+                            <input class="search-input" id="avail-search" placeholder="Search equipment, category…" oninput="searchAvailability()" style="width:100%">
                         </div>
                         <select class="filter-select" id="avail-cat" onchange="searchAvailability()">
                             <option value="">All Categories</option>
@@ -1365,7 +1685,6 @@
                             <option value="Furniture">Furniture</option>
                             <option value="Vehicle">Vehicle</option>
                             <option value="Equipment">Equipment</option>
-                            <option value="Other">Other</option>
                         </select>
                         <select class="filter-select" id="avail-status" onchange="searchAvailability()">
                             <option value="available">Available Only</option>
@@ -1378,25 +1697,10 @@
 
             <!-- ═══ DEPRECIATION ═══ -->
             <div class="view" id="view-depreciation">
-                <div class="stats-grid" style="grid-template-columns:repeat(3,1fr)">
-                    <div class="stat-card red">
-                        <div class="stat-icon">📉</div>
-                        <div class="stat-label">Total Depreciation</div>
-                        <div class="stat-value" id="dep-total-acc">₱0</div>
-                        <div class="stat-change">Accumulated to date</div>
-                    </div>
-                    <div class="stat-card green">
-                        <div class="stat-icon">💚</div>
-                        <div class="stat-label">Total Net Book Value</div>
-                        <div class="stat-value" id="dep-total-nbv">₱0</div>
-                        <div class="stat-change">Current carrying value</div>
-                    </div>
-                    <div class="stat-card purple">
-                        <div class="stat-icon">📦</div>
-                        <div class="stat-label">Fully Depreciated</div>
-                        <div class="stat-value" id="dep-fully">0</div>
-                        <div class="stat-change">Assets at salvage value</div>
-                    </div>
+                <div class="stats-grid" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))">
+                    <div class="stat-card red"><div class="stat-icon">📉</div><div class="stat-label">Total Dep.</div><div class="stat-value" id="dep-total-acc">₱0</div><div class="stat-change">Accumulated</div></div>
+                    <div class="stat-card green"><div class="stat-icon">💚</div><div class="stat-label">Net Book Value</div><div class="stat-value" id="dep-total-nbv">₱0</div><div class="stat-change">Current value</div></div>
+                    <div class="stat-card purple"><div class="stat-icon">📦</div><div class="stat-label">Fully Dep.</div><div class="stat-value" id="dep-fully">0</div><div class="stat-change">At salvage</div></div>
                 </div>
                 <div class="section-header">
                     <div class="section-title">Depreciation Schedule</div>
@@ -1419,199 +1723,105 @@
                     <div class="tab" onclick="switchTab(this,'rep-category')">By Category</div>
                     <div class="tab" onclick="switchTab(this,'rep-cost')">Cost Analysis</div>
                 </div>
-
                 <div id="rep-overview">
                     <div class="report-grid">
-                        <div class="report-card">
-                            <div class="report-card-title">Assets by Status</div>
-                            <div class="bar-chart" id="chart-status"></div>
-                        </div>
-                        <div class="report-card">
-                            <div class="report-card-title">Assets by Category</div>
-                            <div class="bar-chart" id="chart-category"></div>
-                        </div>
-                        <div class="report-card">
-                            <div class="report-card-title">Assets by Location</div>
-                            <div class="bar-chart" id="chart-location"></div>
-                        </div>
-                        <div class="report-card">
-                            <div class="report-card-title">Top Depreciated Assets</div>
-                            <div class="bar-chart" id="chart-dep"></div>
-                        </div>
+                        <div class="report-card"><div class="report-card-title">By Status</div><div class="bar-chart" id="chart-status"></div></div>
+                        <div class="report-card"><div class="report-card-title">By Category</div><div class="bar-chart" id="chart-category"></div></div>
+                        <div class="report-card"><div class="report-card-title">By Location</div><div class="bar-chart" id="chart-location"></div></div>
+                        <div class="report-card"><div class="report-card-title">Top Depreciated</div><div class="bar-chart" id="chart-dep"></div></div>
                     </div>
                 </div>
-
                 <div id="rep-category" style="display:none">
                     <div class="table-wrap scrollable">
                         <table>
-                            <thead><tr><th>Category</th><th>Count</th><th>Total Cost</th><th>Book Value</th><th>Accumulated Dep.</th><th>Avg Age</th></tr></thead>
+                            <thead><tr><th>Category</th><th>Count</th><th>Total Cost</th><th>Book Value</th><th>Acc. Dep.</th><th>Avg Age</th></tr></thead>
                             <tbody id="cat-report-table"></tbody>
                         </table>
                     </div>
                 </div>
-
                 <div id="rep-cost" style="display:none">
                     <div class="table-wrap scrollable">
                         <table>
-                            <thead><tr><th>Asset</th><th>Purchase Cost</th><th>Salvage Value</th><th>Useful Life</th><th>Monthly Dep.</th><th>Annual Dep.</th><th>Remaining Life</th></tr></thead>
+                            <thead><tr><th>Asset</th><th>Cost</th><th>Salvage</th><th>Life</th><th>Monthly Dep.</th><th>Annual Dep.</th><th>Remaining</th></tr></thead>
                             <tbody id="cost-report-table"></tbody>
                         </table>
                     </div>
                 </div>
             </div>
 
-            <!-- ═══ AUDIT LOG ═══ -->
+            <!-- ═══ AUDIT ═══ -->
             <div class="view" id="view-audit">
                 <div class="section-header">
                     <div class="section-title">Audit Trail</div>
                     <div class="section-controls">
-                        <div class="search-wrap">
-                            <span class="search-icon">🔍</span>
-                            <input class="search-input" id="audit-search" placeholder="Search logs…" oninput="renderAudit()">
-                        </div>
-                        <button class="btn btn-secondary btn-sm" onclick="clearAudit()">Clear Log</button>
+                        <div class="search-wrap"><span class="search-icon">🔍</span><input class="search-input" id="audit-search" placeholder="Search logs…" oninput="renderAudit()"></div>
+                        <button class="btn btn-secondary btn-sm" onclick="clearAudit()">Clear</button>
                     </div>
                 </div>
-                <div class="table-wrap">
-                    <div class="audit-list" id="audit-list" style="padding: 0 16px;"></div>
-                </div>
+                <div class="table-wrap"><div class="audit-list" id="audit-list" style="padding:0 14px;"></div></div>
             </div>
 
         </div><!-- /content -->
     </div><!-- /main -->
-    <!-- ═══ MODAL: Add / Edit Asset ═══ -->
+    <!-- BOTTOM NAV (mobile) -->
+    <nav class="bottom-nav">
+        <div class="bottom-nav-inner">
+            <div class="bnav-item active" id="bn-dashboard" onclick="navigate('dashboard')"><span class="bnav-icon">⊞</span>Home</div>
+            <div class="bnav-item" id="bn-assets" onclick="navigate('assets')"><span class="bnav-icon">📦</span>Assets</div>
+            <div class="bnav-item" id="bn-availability" onclick="navigate('availability')"><span class="bnav-icon">🔍</span>Search</div>
+            <div class="bnav-item" id="bn-depreciation" onclick="navigate('depreciation')"><span class="bnav-icon">📉</span>Finance</div>
+            <div class="bnav-item" id="bn-more" onclick="toggleSidebar()"><span class="bnav-icon">☰</span>More</div>
+        </div>
+    </nav>
+
+    <!-- FAB -->
+    <button class="fab" onclick="openAddModal()" title="Add Asset">+</button>
+
+    <!-- MODAL: Add/Edit -->
     <div class="modal-overlay" id="modal-asset">
         <div class="modal">
+            <div class="modal-drag"></div>
             <div class="modal-header">
                 <div class="modal-title" id="modal-title">Add New Asset</div>
                 <button class="modal-close" onclick="closeModal('modal-asset')">✕</button>
             </div>
             <div class="modal-body">
-                <div class="tabs" style="margin-bottom:16px">
+                <div class="tabs">
                     <div class="tab active" onclick="switchModalTab(this,'mtab-info')">Basic Info</div>
                     <div class="tab" onclick="switchModalTab(this,'mtab-finance')">Financial</div>
                     <div class="tab" onclick="switchModalTab(this,'mtab-notes')">Notes</div>
                 </div>
-
                 <div id="mtab-info">
                     <div class="form-grid">
-                        <div class="form-group">
-                            <label class="form-label">Asset Name *</label>
-                            <input class="form-input" id="f-name" placeholder="e.g. Dell Laptop Pro">
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Category *</label>
-                            <select class="form-select" id="f-category">
-                                <option value="Hardware">Hardware</option>
-                                <option value="Software">Software</option>
-                                <option value="Furniture">Furniture</option>
-                                <option value="Vehicle">Vehicle</option>
-                                <option value="Equipment">Equipment</option>
-                                <option value="Other">Other</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Serial Number</label>
-                            <input class="form-input" id="f-serial" placeholder="SN-XXXXXX">
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Brand / Model</label>
-                            <input class="form-input" id="f-brand" placeholder="e.g. Dell XPS 15">
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Status</label>
-                            <select class="form-select" id="f-status">
-                                <option value="available">Available</option>
-                                <option value="assigned">Assigned</option>
-                                <option value="maintenance">Maintenance</option>
-                                <option value="retired">Retired</option>
-                                <option value="lost">Lost</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Assigned To</label>
-                            <input class="form-input" id="f-assigned" placeholder="Employee name or dept.">
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Location</label>
-                            <input class="form-input" id="f-location" placeholder="e.g. Office 2B, Warehouse">
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Department</label>
-                            <input class="form-input" id="f-department" placeholder="e.g. IT, Finance">
-                        </div>
+                        <div class="form-group full"><label class="form-label">Asset Name *</label><input class="form-input" id="f-name" placeholder="e.g. Dell Laptop Pro"></div>
+                        <div class="form-group"><label class="form-label">Category *</label><select class="form-select" id="f-category"><option value="Hardware">Hardware</option><option value="Software">Software</option><option value="Furniture">Furniture</option><option value="Vehicle">Vehicle</option><option value="Equipment">Equipment</option><option value="Other">Other</option></select></div>
+                        <div class="form-group"><label class="form-label">Status</label><select class="form-select" id="f-status"><option value="available">Available</option><option value="assigned">Assigned</option><option value="maintenance">Maintenance</option><option value="retired">Retired</option><option value="lost">Lost</option></select></div>
+                        <div class="form-group"><label class="form-label">Serial Number</label><input class="form-input" id="f-serial" placeholder="SN-XXXXXX"></div>
+                        <div class="form-group"><label class="form-label">Brand / Model</label><input class="form-input" id="f-brand" placeholder="e.g. Dell XPS 15"></div>
+                        <div class="form-group"><label class="form-label">Assigned To</label><input class="form-input" id="f-assigned" placeholder="Employee or dept."></div>
+                        <div class="form-group"><label class="form-label">Location</label><input class="form-input" id="f-location" placeholder="e.g. Office 2B"></div>
+                        <div class="form-group"><label class="form-label">Department</label><input class="form-input" id="f-department" placeholder="e.g. IT, Finance"></div>
                     </div>
                 </div>
-
                 <div id="mtab-finance" style="display:none">
                     <div class="form-grid">
-                        <div class="form-group">
-                            <label class="form-label">Purchase Date *</label>
-                            <input class="form-input" id="f-purchase-date" type="date">
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Purchase Cost (₱) *</label>
-                            <input class="form-input" id="f-cost" type="number" placeholder="0.00">
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Salvage Value (₱)</label>
-                            <input class="form-input" id="f-salvage" type="number" placeholder="0.00" value="0">
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Useful Life (years)</label>
-                            <input class="form-input" id="f-life" type="number" placeholder="5" value="5">
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Depreciation Method</label>
-                            <select class="form-select" id="f-dep-method">
-                                <option value="straight-line">Straight-Line (SLD)</option>
-                                <option value="declining-balance">Declining Balance (DBD)</option>
-                                <option value="sum-of-years">Sum-of-Years Digits (SYD)</option>
-                                <option value="none">None / Non-depreciable</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Warranty Expiry</label>
-                            <input class="form-input" id="f-warranty" type="date">
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Vendor / Supplier</label>
-                            <input class="form-input" id="f-vendor" placeholder="e.g. Gilat Technologies">
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">PO / Invoice Number</label>
-                            <input class="form-input" id="f-po" placeholder="PO-2024-001">
-                        </div>
+                        <div class="form-group"><label class="form-label">Purchase Date *</label><input class="form-input" id="f-purchase-date" type="date"></div>
+                        <div class="form-group"><label class="form-label">Purchase Cost (₱) *</label><input class="form-input" id="f-cost" type="number" placeholder="0.00"></div>
+                        <div class="form-group"><label class="form-label">Salvage Value (₱)</label><input class="form-input" id="f-salvage" type="number" placeholder="0" value="0"></div>
+                        <div class="form-group"><label class="form-label">Useful Life (years)</label><input class="form-input" id="f-life" type="number" placeholder="5" value="5"></div>
+                        <div class="form-group full"><label class="form-label">Depreciation Method</label><select class="form-select" id="f-dep-method"><option value="straight-line">Straight-Line (SLD)</option><option value="declining-balance">Declining Balance (DBD)</option><option value="sum-of-years">Sum-of-Years (SYD)</option><option value="none">None / Non-depreciable</option></select></div>
+                        <div class="form-group"><label class="form-label">Warranty Expiry</label><input class="form-input" id="f-warranty" type="date"></div>
+                        <div class="form-group"><label class="form-label">Vendor / Supplier</label><input class="form-input" id="f-vendor" placeholder="e.g. HP Philippines"></div>
+                        <div class="form-group"><label class="form-label">PO / Invoice No.</label><input class="form-input" id="f-po" placeholder="PO-2024-001"></div>
                     </div>
                 </div>
-
                 <div id="mtab-notes" style="display:none">
                     <div class="form-grid">
-                        <div class="form-group full">
-                            <label class="form-label">Description / Notes</label>
-                            <textarea class="form-textarea" id="f-notes" placeholder="Additional details about this asset…"></textarea>
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Condition</label>
-                            <select class="form-select" id="f-condition">
-                                <option value="Excellent">Excellent</option>
-                                <option value="Good">Good</option>
-                                <option value="Fair">Fair</option>
-                                <option value="Poor">Poor</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Last Maintenance Date</label>
-                            <input class="form-input" id="f-last-maint" type="date">
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Next Maintenance Date</label>
-                            <input class="form-input" id="f-next-maint" type="date">
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Maintenance Cost (₱)</label>
-                            <input class="form-input" id="f-maint-cost" type="number" placeholder="0">
-                        </div>
+                        <div class="form-group full"><label class="form-label">Notes / Description</label><textarea class="form-textarea" id="f-notes" placeholder="Additional details…"></textarea></div>
+                        <div class="form-group"><label class="form-label">Condition</label><select class="form-select" id="f-condition"><option value="Excellent">Excellent</option><option value="Good">Good</option><option value="Fair">Fair</option><option value="Poor">Poor</option></select></div>
+                        <div class="form-group"><label class="form-label">Last Maintenance</label><input class="form-input" id="f-last-maint" type="date"></div>
+                        <div class="form-group"><label class="form-label">Next Maintenance</label><input class="form-input" id="f-next-maint" type="date"></div>
+                        <div class="form-group"><label class="form-label">Maintenance Cost (₱)</label><input class="form-input" id="f-maint-cost" type="number" placeholder="0"></div>
                     </div>
                 </div>
             </div>
@@ -1622,9 +1832,10 @@
         </div>
     </div>
 
-    <!-- MODAL: View Asset Detail -->
+    <!-- MODAL: Detail -->
     <div class="modal-overlay" id="modal-detail">
-        <div class="modal" style="max-width:580px">
+        <div class="modal" style="max-width:600px">
+            <div class="modal-drag"></div>
             <div class="modal-header">
                 <div class="modal-title" id="detail-title">Asset Details</div>
                 <button class="modal-close" onclick="closeModal('modal-detail')">✕</button>
@@ -1637,788 +1848,487 @@
         </div>
     </div>
 
-    <!-- TOAST CONTAINER -->
+    <!-- MODAL: More Actions (mobile) -->
+    <div class="modal-overlay" id="modal-more">
+        <div class="modal" style="max-width:400px">
+            <div class="modal-drag"></div>
+            <div class="modal-header"><div class="modal-title">More Options</div><button class="modal-close" onclick="closeModal('modal-more')">✕</button></div>
+            <div class="modal-body" style="display:flex;flex-direction:column;gap:10px;">
+                <button class="btn btn-secondary" style="width:100%;justify-content:flex-start;gap:12px;" onclick="navigate('reports');closeModal('modal-more')"><span style="font-size:18px">📊</span> Reports</button>
+                <button class="btn btn-secondary" style="width:100%;justify-content:flex-start;gap:12px;" onclick="navigate('audit');closeModal('modal-more')"><span style="font-size:18px">📋</span> Audit Log</button>
+                <button class="btn btn-secondary" style="width:100%;justify-content:flex-start;gap:12px;" onclick="exportCSV();closeModal('modal-more')"><span style="font-size:18px">⬇</span> Export CSV</button>
+                <button class="btn btn-secondary" style="width:100%;justify-content:flex-start;gap:12px;" onclick="openImport();closeModal('modal-more')"><span style="font-size:18px">⬆</span> Import JSON</button>
+            </div>
+        </div>
+    </div>
+
     <div class="toast-container" id="toasts"></div>
 
     <script>
-// ═══════════════════════════════════════════════
-// DATA LAYER
-// ═══════════════════════════════════════════════
-
-let assets = JSON.parse(localStorage.getItem('ams_assets') || '[]');
-let auditLog = JSON.parse(localStorage.getItem('ams_audit') || '[]');
-let editingId = null;
-let currentView = 'dashboard';
-let currentFilter = '';
-let sortCol = 'id';
-let sortDir = 1;
-let assetPage = 1;
-const PAGE_SIZE = 12;
-
-// Seed sample data if empty
-if (assets.length === 0) {
-  const sample = [
-    { id:'AST-001', name:'Dell XPS 15 Laptop', category:'Hardware', serial:'SN-DX15-001', brand:'Dell XPS 15', status:'assigned', assignedTo:'Juan dela Cruz', location:'Office 2B', department:'IT', purchaseDate:'2022-03-15', purchaseCost:85000, salvageValue:5000, usefulLife:5, depMethod:'straight-line', warranty:'2025-03-15', vendor:'Acer PH', po:'PO-2022-001', notes:'Primary work laptop.', condition:'Good', lastMaint:'2024-01-10', nextMaint:'2025-01-10', maintCost:0 },
-    { id:'AST-002', name:'HP LaserJet Printer', category:'Hardware', serial:'SN-HP-002', brand:'HP LaserJet Pro', status:'available', assignedTo:'', location:'Stock Room', department:'Admin', purchaseDate:'2021-06-01', purchaseCost:32000, salvageValue:2000, usefulLife:7, depMethod:'straight-line', warranty:'2024-06-01', vendor:'HP Philippines', po:'PO-2021-040', notes:'Color laser printer.', condition:'Good', lastMaint:'2024-03-01', nextMaint:'2025-03-01', maintCost:1500 },
-    { id:'AST-003', name:'Toyota Vios Company Car', category:'Vehicle', serial:'ABC-1234', brand:'Toyota Vios 2021', status:'assigned', assignedTo:'Maria Santos', location:'Parking B', department:'Management', purchaseDate:'2021-01-10', purchaseCost:850000, salvageValue:100000, usefulLife:10, depMethod:'declining-balance', warranty:'2024-01-10', vendor:'Toyota Motor PH', po:'PO-2021-003', notes:'Executive vehicle.', condition:'Excellent', lastMaint:'2024-09-01', nextMaint:'2025-03-01', maintCost:8000 },
-    { id:'AST-004', name:'Microsoft 365 License', category:'Software', serial:'MS365-XXXX', brand:'Microsoft', status:'assigned', assignedTo:'IT Dept (25 users)', location:'Cloud', department:'IT', purchaseDate:'2023-01-01', purchaseCost:45000, salvageValue:0, usefulLife:3, depMethod:'straight-line', warranty:'2026-01-01', vendor:'Microsoft', po:'PO-2023-010', notes:'Annual subscription.', condition:'Excellent', lastMaint:'', nextMaint:'', maintCost:0 },
-    { id:'AST-005', name:'Office Ergonomic Chair', category:'Furniture', serial:'FRN-CHR-005', brand:'Hbada Pro', status:'available', assignedTo:'', location:'Office 3F', department:'HR', purchaseDate:'2022-08-20', purchaseCost:12000, salvageValue:1000, usefulLife:10, depMethod:'straight-line', warranty:'2024-08-20', vendor:'IKEA PH', po:'PO-2022-055', notes:'Standing desk chair.', condition:'Good', lastMaint:'', nextMaint:'', maintCost:0 },
-    { id:'AST-006', name:'Cisco Network Switch', category:'Equipment', serial:'CSC-SW-006', brand:'Cisco Catalyst 2960', status:'maintenance', assignedTo:'', location:'Server Room', department:'IT', purchaseDate:'2020-05-05', purchaseCost:75000, salvageValue:5000, usefulLife:8, depMethod:'straight-line', warranty:'2023-05-05', vendor:'Cisco Systems', po:'PO-2020-012', notes:'Core network switch. Under maintenance for firmware.', condition:'Fair', lastMaint:'2024-11-20', nextMaint:'2024-12-20', maintCost:5000 },
-    { id:'AST-007', name:'Apple MacBook Air M2', category:'Hardware', serial:'SN-MBA-007', brand:'Apple MacBook Air', status:'assigned', assignedTo:'Ana Reyes', location:'Design Studio', department:'Design', purchaseDate:'2023-07-10', purchaseCost:72000, salvageValue:8000, usefulLife:5, depMethod:'straight-line', warranty:'2026-07-10', vendor:'Apple Store PH', po:'PO-2023-070', notes:'Design workstation.', condition:'Excellent', lastMaint:'', nextMaint:'', maintCost:0 },
-    { id:'AST-008', name:'Panasonic Projector', category:'Equipment', serial:'PAN-PRJ-008', brand:'Panasonic PT-VX615', status:'available', assignedTo:'', location:'Conference Room A', department:'Admin', purchaseDate:'2019-11-01', purchaseCost:55000, salvageValue:3000, usefulLife:8, depMethod:'sum-of-years', warranty:'2022-11-01', vendor:'Panasonic PH', po:'PO-2019-088', notes:'Conference room projector.', condition:'Fair', lastMaint:'2024-06-01', nextMaint:'2025-06-01', maintCost:2500 },
-    { id:'AST-009', name:'Samsung Galaxy Tab S9', category:'Hardware', serial:'SAM-TAB-009', brand:'Samsung Galaxy Tab S9', status:'lost', assignedTo:'Pedro Reyes (Lost)', location:'Unknown', department:'Sales', purchaseDate:'2023-03-15', purchaseCost:42000, salvageValue:5000, usefulLife:4, depMethod:'straight-line', warranty:'2026-03-15', vendor:'Samsung PH', po:'PO-2023-030', notes:'Reported lost 2024-10-05.', condition:'Unknown', lastMaint:'', nextMaint:'', maintCost:0 },
-    { id:'AST-010', name:'Standing Desk (Height Adj.)', category:'Furniture', serial:'DSK-010', brand:'Flexispot E7', status:'available', assignedTo:'', location:'Office 4A', department:'Finance', purchaseDate:'2022-12-01', purchaseCost:18000, salvageValue:1500, usefulLife:15, depMethod:'straight-line', warranty:'2027-12-01', vendor:'Flexispot PH', po:'PO-2022-098', notes:'Electric height-adjustable desk.', condition:'Good', lastMaint:'', nextMaint:'', maintCost:0 },
-    { id:'AST-011', name:'Forklift Machine', category:'Equipment', serial:'FLF-WH-011', brand:'Toyota 8FGU25', status:'maintenance', assignedTo:'Warehouse Team', location:'Warehouse', department:'Logistics', purchaseDate:'2018-06-01', purchaseCost:950000, salvageValue:80000, usefulLife:15, depMethod:'declining-balance', warranty:'2021-06-01', vendor:'Toyota Industrial', po:'PO-2018-004', notes:'Main warehouse forklift.', condition:'Fair', lastMaint:'2024-10-01', nextMaint:'2024-12-01', maintCost:25000 },
-    { id:'AST-012', name:'HP Monitor 27"', category:'Hardware', serial:'MON-HP-012', brand:'HP E27 G4', status:'retired', assignedTo:'', location:'Storage', department:'IT', purchaseDate:'2017-02-01', purchaseCost:18000, salvageValue:500, usefulLife:7, depMethod:'straight-line', warranty:'2020-02-01', vendor:'HP Philippines', po:'PO-2017-011', notes:'Retired - replaced with newer model.', condition:'Poor', lastMaint:'2023-01-01', nextMaint:'', maintCost:0 },
-  ];
-  assets = sample;
-  saveAssets();
-  addAudit('system', 'System initialized with 12 sample assets', 'info');
-}
-
-function saveAssets() {
-  localStorage.setItem('ams_assets', JSON.stringify(assets));
-  updateNavBadges();
-}
-function saveAudit() {
-  localStorage.setItem('ams_audit', JSON.stringify(auditLog));
-}
-function addAudit(action, detail, type = 'info') {
-  auditLog.unshift({ action, detail, type, ts: new Date().toISOString(), user: 'Admin' });
-  if (auditLog.length > 500) auditLog.pop();
-  saveAudit();
-}
-
-// ═══════════════════════════════════════════════
-// DEPRECIATION ENGINE
-// ═══════════════════════════════════════════════
-
-function calcDepreciation(asset) {
-  if (asset.depMethod === 'none' || !asset.purchaseCost || !asset.purchaseDate) {
-    return { accDep: 0, bookValue: asset.purchaseCost || 0, monthlyDep: 0, annualDep: 0, pct: 0, yearsElapsed: 0, remainingLife: asset.usefulLife || 0 };
-  }
-  const cost = parseFloat(asset.purchaseCost) || 0;
-  const salvage = parseFloat(asset.salvageValue) || 0;
-  const life = parseFloat(asset.usefulLife) || 5;
-  const purchaseDate = new Date(asset.purchaseDate);
-  const today = new Date();
-  const monthsElapsed = (today.getFullYear() - purchaseDate.getFullYear()) * 12 + (today.getMonth() - purchaseDate.getMonth());
-  const yearsElapsed = monthsElapsed / 12;
-
-  let accDep = 0;
-  let annualDep = 0;
-
-  if (asset.depMethod === 'straight-line') {
-    annualDep = (cost - salvage) / life;
-    accDep = Math.min(annualDep * yearsElapsed, cost - salvage);
-  } else if (asset.depMethod === 'declining-balance') {
-    const rate = 2 / life;
-    let bv = cost;
-    let dep = 0;
-    for (let y = 0; y < Math.min(yearsElapsed, life); y++) {
-      const yearDep = bv * rate;
-      dep += yearDep;
-      bv -= yearDep;
-    }
-    accDep = Math.min(dep, cost - salvage);
-    annualDep = (cost - salvage) * rate;
-  } else if (asset.depMethod === 'sum-of-years') {
-    const n = life;
-    const S = (n * (n + 1)) / 2;
-    let dep = 0;
-    for (let y = 0; y < Math.min(Math.floor(yearsElapsed), life); y++) {
-      dep += ((n - y) / S) * (cost - salvage);
-    }
-    accDep = Math.min(dep, cost - salvage);
-    annualDep = (n / S) * (cost - salvage);
-  }
-
-  const bookValue = Math.max(cost - accDep, salvage);
-  const monthlyDep = annualDep / 12;
-  const pct = cost > 0 ? Math.min((accDep / (cost - salvage)) * 100, 100) : 0;
-  const remainingLife = Math.max(life - yearsElapsed, 0);
-
-  return { accDep, bookValue, monthlyDep, annualDep, pct, yearsElapsed, remainingLife };
-}
-
-// ═══════════════════════════════════════════════
-// NAVIGATION
-// ═══════════════════════════════════════════════
-
-function navigate(view, filter = '') {
-  currentView = view;
-  currentFilter = filter;
-
-  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-  document.getElementById('view-' + view).classList.add('active');
-
-  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-  const map = { dashboard: 0, availability: 1 };
-
-  const pageNames = { dashboard: 'Dashboard', assets: 'All Assets', availability: 'Availability Search', depreciation: 'Depreciation', reports: 'Reports', audit: 'Audit Log' };
-  document.getElementById('page-title').textContent = pageNames[view] || view;
-
-  if (view === 'dashboard') renderDashboard();
-  else if (view === 'assets') { if (filter) document.getElementById('filter-status').value = filter; renderAssets(); }
-  else if (view === 'availability') searchAvailability();
-  else if (view === 'depreciation') renderDepreciation();
-  else if (view === 'reports') renderReports();
-  else if (view === 'audit') renderAudit();
-}
-
-function updateNavBadges() {
-  document.getElementById('nb-total').textContent = assets.length;
-  document.getElementById('nb-maint').textContent = assets.filter(a => a.status === 'maintenance').length;
-}
-
-// ═══════════════════════════════════════════════
-// DASHBOARD
-// ═══════════════════════════════════════════════
-
-function renderDashboard() {
-  const total = assets.length;
-  const avail = assets.filter(a => a.status === 'available').length;
-  const maint = assets.filter(a => a.status === 'maintenance').length;
-
-  let totalNBV = 0, totalDep = 0;
-  assets.forEach(a => {
-    const d = calcDepreciation(a);
-    totalNBV += d.bookValue;
-    totalDep += d.accDep;
-  });
-
-  document.getElementById('s-total').textContent = total;
-  document.getElementById('s-available').textContent = avail;
-  document.getElementById('s-maintenance').textContent = maint;
-  document.getElementById('s-value').textContent = '₱' + fmt(totalNBV);
-  document.getElementById('s-dep').textContent = '₱' + fmt(totalDep);
-
-  // Recent assets (last 5)
-  const recent = [...assets].slice(-5).reverse();
-  const tbody = document.getElementById('dashboard-table');
-  tbody.innerHTML = recent.map(a => {
-    const d = calcDepreciation(a);
-    return `<tr>
-      <td class="mono">${a.id}</td>
-      <td><strong>${a.name}</strong><br><span class="text-muted" style="font-size:11px">${a.brand || ''}</span></td>
-      <td><span class="chip">${a.category}</span></td>
-      <td>${statusBadge(a.status)}</td>
-      <td>${a.assignedTo || '<span class="text-muted">—</span>'}</td>
-      <td style="font-family:var(--font-mono);color:var(--success)">₱${fmt(d.bookValue)}</td>
-      <td>
-        <button class="btn btn-secondary btn-sm" onclick="viewAsset('${a.id}')">View</button>
-        <button class="btn btn-secondary btn-sm" onclick="openEditModal('${a.id}')">Edit</button>
-      </td>
-    </tr>`;
-  }).join('') || '<tr><td colspan="7" class="table-empty"><div class="empty-icon">📦</div>No assets yet.</td></tr>';
-
-  updateNavBadges();
-}
-
-// ═══════════════════════════════════════════════
-// ASSETS TABLE
-// ═══════════════════════════════════════════════
-
-function getFilteredAssets() {
-  const q = (document.getElementById('asset-search')?.value || '').toLowerCase();
-  const st = document.getElementById('filter-status')?.value || '';
-  const cat = document.getElementById('filter-cat')?.value || '';
-  const loc = document.getElementById('filter-loc')?.value || '';
-
-  return assets.filter(a => {
-    const matchQ = !q || [a.name, a.id, a.serial, a.brand, a.assignedTo, a.location, a.department].some(f => (f||'').toLowerCase().includes(q));
-    const matchSt = !st || a.status === st;
-    const matchCat = !cat || a.category === cat;
-    const matchLoc = !loc || a.location === loc;
-    return matchQ && matchSt && matchCat && matchLoc;
-  });
-}
-
-function filterAssets() { assetPage = 1; renderAssets(); }
-function sortAssets(col) {
-  if (sortCol === col) sortDir *= -1;
-  else { sortCol = col; sortDir = 1; }
-  renderAssets();
-}
-
-function renderAssets() {
-  // Populate location filter
-  const locs = [...new Set(assets.map(a => a.location).filter(Boolean))].sort();
-  const locSel = document.getElementById('filter-loc');
-  const curLoc = locSel.value;
-  locSel.innerHTML = '<option value="">All Locations</option>' + locs.map(l => `<option value="${l}" ${l===curLoc?'selected':''}>${l}</option>`).join('');
-
-  let filtered = getFilteredAssets();
-  filtered.sort((a, b) => {
-    let av = a[sortCol] || '', bv = b[sortCol] || '';
-    if (!isNaN(av) && !isNaN(bv)) { av = +av; bv = +bv; }
-    return av < bv ? -sortDir : av > bv ? sortDir : 0;
-  });
-
-  const total = filtered.length;
-  const pages = Math.ceil(total / PAGE_SIZE);
-  if (assetPage > pages) assetPage = Math.max(1, pages);
-  const start = (assetPage - 1) * PAGE_SIZE;
-  const paged = filtered.slice(start, start + PAGE_SIZE);
-
-  document.getElementById('asset-count').textContent = `${total} asset${total!==1?'s':''}`;
-
-  const tbody = document.getElementById('assets-table');
-  tbody.innerHTML = paged.map(a => {
-    const d = calcDepreciation(a);
-    const pct = Math.round(d.pct);
-    const barColor = pct > 80 ? 'var(--danger)' : pct > 50 ? 'var(--warning)' : 'var(--success)';
-    return `<tr>
-      <td class="mono">${a.id}</td>
-      <td><strong>${a.name}</strong><br><span class="text-muted" style="font-size:11px">${a.brand||''}</span></td>
-      <td><span class="chip">${a.category}</span></td>
-      <td style="font-size:12px;color:var(--text-muted)">${a.serial||'—'}</td>
-      <td>${statusBadge(a.status)}</td>
-      <td>${a.assignedTo||'<span class="text-muted">—</span>'}</td>
-      <td style="font-size:12px">${a.location||'—'}</td>
-      <td style="font-size:12px">${a.purchaseDate||'—'}</td>
-      <td style="font-family:var(--font-mono);font-size:12px">₱${fmt(a.purchaseCost)}</td>
-      <td style="font-family:var(--font-mono);font-size:12px;color:var(--success)">₱${fmt(d.bookValue)}</td>
-      <td>
-        ${a.depMethod !== 'none' ? `<div class="dep-bar-wrap">
-          <div class="dep-bar-track"><div class="dep-bar-fill" style="width:${pct}%;background:${barColor}"></div></div>
-          <div class="dep-pct">${pct}% — ₱${fmt(d.accDep)}</div>
-        </div>` : '<span class="text-muted">—</span>'}
-      </td>
-      <td>
-        <button class="btn btn-secondary btn-sm" onclick="viewAsset('${a.id}')">👁</button>
-        <button class="btn btn-secondary btn-sm" onclick="openEditModal('${a.id}')">✏</button>
-        <button class="btn btn-danger btn-sm" onclick="deleteAsset('${a.id}')">🗑</button>
-      </td>
-    </tr>`;
-  }).join('') || `<tr><td colspan="12" class="table-empty"><div class="empty-icon">🔍</div>No assets match your search.</td></tr>`;
-
-  // Pagination
-  document.getElementById('pagination-info').textContent = total > 0 ? `Showing ${start+1}–${Math.min(start+PAGE_SIZE,total)} of ${total}` : '';
-  const pEl = document.getElementById('pagination-btns');
-  pEl.innerHTML = '';
-  for (let i = 1; i <= pages; i++) {
-    const b = document.createElement('button');
-    b.className = 'page-btn' + (i === assetPage ? ' active' : '');
-    b.textContent = i;
-    b.onclick = () => { assetPage = i; renderAssets(); };
-    pEl.appendChild(b);
-  }
-}
-
-// ═══════════════════════════════════════════════
-// AVAILABILITY SEARCH
-// ═══════════════════════════════════════════════
-
-function searchAvailability() {
-  const q = (document.getElementById('avail-search').value || '').toLowerCase();
-  const cat = document.getElementById('avail-cat').value;
-  const st = document.getElementById('avail-status').value;
-
-  const results = assets.filter(a => {
-    const matchQ = !q || [a.name, a.category, a.location, a.brand, a.id].some(f => (f||'').toLowerCase().includes(q));
-    const matchCat = !cat || a.category === cat;
-    const matchSt = !st || a.status === st;
-    return matchQ && matchCat && matchSt;
-  });
-
-  const container = document.getElementById('avail-results');
-  if (results.length === 0) {
-    container.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:48px;color:var(--text-muted)"><div style="font-size:40px;margin-bottom:12px">🔍</div><div>No equipment found matching your search.</div></div>`;
-    return;
-  }
-  container.innerHTML = results.map(a => {
-    const d = calcDepreciation(a);
-    const statusColor = { available: 'var(--success)', assigned: 'var(--accent)', maintenance: 'var(--warning)', retired: 'var(--danger)', lost: 'var(--purple)' }[a.status];
-    const availIcon = a.status === 'available' ? '✅' : a.status === 'assigned' ? '👤' : a.status === 'maintenance' ? '🔧' : a.status === 'retired' ? '🗄' : '❓';
-    return `<div class="avail-card">
-      <div class="avail-card-header">
-        <div>
-          <div class="avail-card-name">${a.name}</div>
-          <div class="mono" style="margin-top:2px;font-size:11px">${a.id}</div>
-        </div>
-        <div>${statusBadge(a.status)}</div>
-      </div>
-      <div class="avail-card-detail">Category: <span>${a.category}</span></div>
-      <div class="avail-card-detail">Location: <span>${a.location || '—'}</span></div>
-      <div class="avail-card-detail">Brand / Model: <span>${a.brand || '—'}</span></div>
-      ${a.status === 'assigned' ? `<div class="avail-card-detail">Assigned to: <span>${a.assignedTo}</span></div>` : ''}
-      ${a.status === 'maintenance' ? `<div class="avail-card-detail">Next Service: <span>${a.nextMaint || 'TBD'}</span></div>` : ''}
-      <div class="avail-card-detail">Condition: <span>${a.condition || '—'}</span></div>
-      <div class="avail-card-detail">Book Value: <span style="color:var(--success)">₱${fmt(d.bookValue)}</span></div>
-      <div style="display:flex;gap:6px;margin-top:4px">
-        <button class="btn btn-secondary btn-sm" onclick="viewAsset('${a.id}')" style="flex:1">View Details</button>
-        ${a.status === 'available' ? `<button class="btn btn-success btn-sm" onclick="quickAssign('${a.id}')" style="flex:1">Assign →</button>` : ''}
-      </div>
-    </div>`;
-  }).join('');
-}
-
-function quickAssign(id) {
-  const a = assets.find(x => x.id === id);
-  if (!a) return;
-  const name = prompt(`Assign "${a.name}" to (enter name or department):`);
-  if (!name) return;
-  a.assignedTo = name;
-  a.status = 'assigned';
-  saveAssets();
-  addAudit('Assigned', `${a.name} (${a.id}) assigned to ${name}`, 'info');
-  showToast(`✅ "${a.name}" assigned to ${name}`, 'success');
-  searchAvailability();
-}
-
-// ═══════════════════════════════════════════════
-// DEPRECIATION VIEW
-// ═══════════════════════════════════════════════
-
-function renderDepreciation() {
-  const filter = document.getElementById('dep-filter').value;
-  const filtered = filter ? assets.filter(a => a.category === filter) : assets;
-
-  let totalAcc = 0, totalNBV = 0, fullyDep = 0;
-  filtered.forEach(a => {
-    const d = calcDepreciation(a);
-    totalAcc += d.accDep;
-    totalNBV += d.bookValue;
-    if (d.pct >= 100) fullyDep++;
-  });
-
-  document.getElementById('dep-total-acc').textContent = '₱' + fmt(totalAcc);
-  document.getElementById('dep-total-nbv').textContent = '₱' + fmt(totalNBV);
-  document.getElementById('dep-fully').textContent = fullyDep;
-
-  const cards = document.getElementById('dep-cards');
-  cards.innerHTML = filtered.filter(a => a.depMethod !== 'none').map(a => {
-    const d = calcDepreciation(a);
-    const pct = Math.round(d.pct);
-    const barColor = pct > 80 ? 'var(--danger)' : pct > 50 ? 'var(--warning)' : 'var(--success)';
-    const methodLabel = { 'straight-line':'Straight-Line', 'declining-balance':'Declining Balance', 'sum-of-years':'Sum-of-Years' }[a.depMethod] || a.depMethod;
-    return `<div class="dep-card">
-      <div class="dep-card-header">
-        <div>
-          <div class="dep-card-name">${a.name}</div>
-          <div class="dep-card-id">${a.id} · ${a.category}</div>
-        </div>
-        <div class="dep-method">${methodLabel}</div>
-      </div>
-      <div class="dep-row"><span class="dep-row-label">Purchase Cost</span><span class="dep-row-val">₱${fmt(a.purchaseCost)}</span></div>
-      <div class="dep-row"><span class="dep-row-label">Salvage Value</span><span class="dep-row-val">₱${fmt(a.salvageValue)}</span></div>
-      <div class="dep-row"><span class="dep-row-label">Useful Life</span><span class="dep-row-val">${a.usefulLife} yrs</span></div>
-      <div class="dep-row"><span class="dep-row-label">Age (elapsed)</span><span class="dep-row-val">${d.yearsElapsed.toFixed(1)} yrs</span></div>
-      <div class="dep-row"><span class="dep-row-label">Annual Depreciation</span><span class="dep-row-val red">₱${fmt(d.annualDep)}</span></div>
-      <div class="dep-row"><span class="dep-row-label">Monthly Depreciation</span><span class="dep-row-val red">₱${fmt(d.monthlyDep)}</span></div>
-      <div class="dep-row"><span class="dep-row-label">Accumulated Dep.</span><span class="dep-row-val red">₱${fmt(d.accDep)}</span></div>
-      <div class="dep-row"><span class="dep-row-label">Net Book Value</span><span class="dep-row-val green">₱${fmt(d.bookValue)}</span></div>
-      <div class="dep-row"><span class="dep-row-label">Remaining Life</span><span class="dep-row-val">${d.remainingLife > 0 ? d.remainingLife.toFixed(1) + ' yrs' : 'Fully Depreciated'}</span></div>
-      <div class="dep-full-bar"><div class="dep-full-fill" style="width:${pct}%;background:${barColor}"></div></div>
-      <div class="dep-labels"><span>Purchased: ${a.purchaseDate}</span><span>${pct}% depreciated</span></div>
-    </div>`;
-  }).join('') || `<div style="color:var(--text-muted);padding:24px">No depreciable assets in this category.</div>`;
-}
-
-// ═══════════════════════════════════════════════
-// REPORTS
-// ═══════════════════════════════════════════════
-
-function renderReports() {
-  // Status chart
-  const statuses = ['available','assigned','maintenance','retired','lost'];
-  const statusColors = { available:'var(--success)', assigned:'var(--accent)', maintenance:'var(--warning)', retired:'var(--danger)', lost:'var(--purple)' };
-  const maxSt = Math.max(...statuses.map(s => assets.filter(a=>a.status===s).length), 1);
-  document.getElementById('chart-status').innerHTML = statuses.map(s => {
-    const cnt = assets.filter(a=>a.status===s).length;
-    return `<div class="bar-item">
-      <div class="bar-label">${s.charAt(0).toUpperCase()+s.slice(1)}</div>
-      <div class="bar-track"><div class="bar-fill" style="width:${(cnt/maxSt)*100}%;background:${statusColors[s]}"></div></div>
-      <div class="bar-value" style="color:${statusColors[s]}">${cnt}</div>
-    </div>`;
-  }).join('');
-
-  // Category chart
-  const cats = [...new Set(assets.map(a=>a.category))];
-  const maxCat = Math.max(...cats.map(c=>assets.filter(a=>a.category===c).length),1);
-  document.getElementById('chart-category').innerHTML = cats.map(c => {
-    const cnt = assets.filter(a=>a.category===c).length;
-    return `<div class="bar-item">
-      <div class="bar-label">${c}</div>
-      <div class="bar-track"><div class="bar-fill" style="width:${(cnt/maxCat)*100}%;background:var(--accent)"></div></div>
-      <div class="bar-value">${cnt}</div>
-    </div>`;
-  }).join('');
-
-  // Location chart
-  const locs = [...new Set(assets.map(a=>a.location).filter(Boolean))];
-  const maxLoc = Math.max(...locs.map(l=>assets.filter(a=>a.location===l).length),1);
-  document.getElementById('chart-location').innerHTML = locs.slice(0,8).map(l => {
-    const cnt = assets.filter(a=>a.location===l).length;
-    return `<div class="bar-item">
-      <div class="bar-label" style="font-size:11px;width:100px">${l.length>14?l.slice(0,14)+'…':l}</div>
-      <div class="bar-track"><div class="bar-fill" style="width:${(cnt/maxLoc)*100}%;background:var(--purple)"></div></div>
-      <div class="bar-value">${cnt}</div>
-    </div>`;
-  }).join('');
-
-  // Top depreciated
-  const depList = assets.map(a => ({ a, d: calcDepreciation(a) })).sort((x,y)=>y.d.accDep-x.d.accDep).slice(0,6);
-  const maxDep = depList[0]?.d.accDep || 1;
-  document.getElementById('chart-dep').innerHTML = depList.map(({a,d}) => `<div class="bar-item">
-    <div class="bar-label" style="font-size:11px;width:100px">${a.name.length>14?a.name.slice(0,14)+'…':a.name}</div>
-    <div class="bar-track"><div class="bar-fill" style="width:${(d.accDep/maxDep)*100}%;background:var(--danger)"></div></div>
-    <div class="bar-value" style="font-size:11px;color:var(--danger)">₱${fmtShort(d.accDep)}</div>
-  </div>`).join('');
-
-  // Category report table
-  document.getElementById('cat-report-table').innerHTML = cats.map(c => {
-    const list = assets.filter(a=>a.category===c);
-    const totalCost = list.reduce((s,a)=>s+parseFloat(a.purchaseCost||0),0);
-    let totalNBV=0, totalDep=0, totalAge=0;
-    list.forEach(a=>{const d=calcDepreciation(a);totalNBV+=d.bookValue;totalDep+=d.accDep;totalAge+=d.yearsElapsed;});
-    const avgAge = list.length ? totalAge/list.length : 0;
-    return `<tr><td><strong>${c}</strong></td><td>${list.length}</td><td style="font-family:var(--font-mono)">₱${fmt(totalCost)}</td><td style="font-family:var(--font-mono);color:var(--success)">₱${fmt(totalNBV)}</td><td style="font-family:var(--font-mono);color:var(--danger)">₱${fmt(totalDep)}</td><td>${avgAge.toFixed(1)} yrs</td></tr>`;
-  }).join('');
-
-  // Cost analysis
-  document.getElementById('cost-report-table').innerHTML = assets.map(a => {
-    const d = calcDepreciation(a);
-    return `<tr>
-      <td><strong>${a.name}</strong><br><span class="mono" style="font-size:11px">${a.id}</span></td>
-      <td style="font-family:var(--font-mono)">₱${fmt(a.purchaseCost)}</td>
-      <td style="font-family:var(--font-mono)">₱${fmt(a.salvageValue)}</td>
-      <td>${a.usefulLife} yrs</td>
-      <td style="font-family:var(--font-mono);color:var(--warning)">₱${fmt(d.monthlyDep)}</td>
-      <td style="font-family:var(--font-mono);color:var(--danger)">₱${fmt(d.annualDep)}</td>
-      <td>${d.remainingLife > 0 ? d.remainingLife.toFixed(1) + ' yrs' : '<span style="color:var(--danger)">Fully Dep.</span>'}</td>
-    </tr>`;
-  }).join('');
-}
-
-// ═══════════════════════════════════════════════
-// AUDIT LOG
-// ═══════════════════════════════════════════════
-
-function renderAudit() {
-  const q = (document.getElementById('audit-search')?.value || '').toLowerCase();
-  const filtered = auditLog.filter(l => !q || l.detail.toLowerCase().includes(q) || l.action.toLowerCase().includes(q));
-  const typeColors = { info: 'blue', success: 'green', warning: 'yellow', danger: 'red' };
-  document.getElementById('audit-list').innerHTML = filtered.length
-    ? filtered.map(l => `<div class="audit-item">
-        <div class="audit-dot ${typeColors[l.type]||'blue'}"></div>
-        <div>
-          <div class="audit-text"><strong>${l.action}</strong> — ${l.detail}</div>
-          <div class="audit-meta">${l.user} · ${new Date(l.ts).toLocaleString()}</div>
-        </div>
-      </div>`).join('')
-    : '<div class="table-empty"><div class="empty-icon">📋</div>No audit entries.</div>';
-}
-
-function clearAudit() {
-  if (!confirm('Clear all audit log entries?')) return;
-  auditLog = [];
-  saveAudit();
-  renderAudit();
-  showToast('Audit log cleared', 'info');
-}
-
-// ═══════════════════════════════════════════════
-// MODAL: ADD / EDIT
-// ═══════════════════════════════════════════════
-
-function openAddModal() {
-  editingId = null;
-  document.getElementById('modal-title').textContent = 'Add New Asset';
-  document.getElementById('save-btn').textContent = 'Save Asset';
-  clearForm();
-  switchModalTab(document.querySelector('#modal-asset .tab'), 'mtab-info');
-  document.getElementById('modal-asset').classList.add('open');
-}
-
-function openEditModal(id) {
-  const a = assets.find(x => x.id === id);
-  if (!a) return;
-  editingId = id;
-  document.getElementById('modal-title').textContent = 'Edit Asset — ' + a.id;
-  document.getElementById('save-btn').textContent = 'Update Asset';
-
-  document.getElementById('f-name').value = a.name || '';
-  document.getElementById('f-category').value = a.category || 'Hardware';
-  document.getElementById('f-serial').value = a.serial || '';
-  document.getElementById('f-brand').value = a.brand || '';
-  document.getElementById('f-status').value = a.status || 'available';
-  document.getElementById('f-assigned').value = a.assignedTo || '';
-  document.getElementById('f-location').value = a.location || '';
-  document.getElementById('f-department').value = a.department || '';
-  document.getElementById('f-purchase-date').value = a.purchaseDate || '';
-  document.getElementById('f-cost').value = a.purchaseCost || '';
-  document.getElementById('f-salvage').value = a.salvageValue || 0;
-  document.getElementById('f-life').value = a.usefulLife || 5;
-  document.getElementById('f-dep-method').value = a.depMethod || 'straight-line';
-  document.getElementById('f-warranty').value = a.warranty || '';
-  document.getElementById('f-vendor').value = a.vendor || '';
-  document.getElementById('f-po').value = a.po || '';
-  document.getElementById('f-notes').value = a.notes || '';
-  document.getElementById('f-condition').value = a.condition || 'Good';
-  document.getElementById('f-last-maint').value = a.lastMaint || '';
-  document.getElementById('f-next-maint').value = a.nextMaint || '';
-  document.getElementById('f-maint-cost').value = a.maintCost || 0;
-
-  switchModalTab(document.querySelector('#modal-asset .tab'), 'mtab-info');
-  document.getElementById('modal-asset').classList.add('open');
-}
-
-function clearForm() {
-  ['f-name','f-serial','f-brand','f-assigned','f-location','f-department','f-vendor','f-po','f-notes'].forEach(id => document.getElementById(id).value = '');
-  document.getElementById('f-category').value = 'Hardware';
-  document.getElementById('f-status').value = 'available';
-  document.getElementById('f-purchase-date').value = new Date().toISOString().slice(0,10);
-  document.getElementById('f-cost').value = '';
-  document.getElementById('f-salvage').value = 0;
-  document.getElementById('f-life').value = 5;
-  document.getElementById('f-dep-method').value = 'straight-line';
-  document.getElementById('f-warranty').value = '';
-  document.getElementById('f-condition').value = 'Good';
-  document.getElementById('f-last-maint').value = '';
-  document.getElementById('f-next-maint').value = '';
-  document.getElementById('f-maint-cost').value = 0;
-}
-
-function saveAsset() {
-  const name = document.getElementById('f-name').value.trim();
-  const cost = document.getElementById('f-cost').value;
-  const purchaseDate = document.getElementById('f-purchase-date').value;
-
-  if (!name) { showToast('Asset name is required.', 'error'); return; }
-  if (!cost) { showToast('Purchase cost is required.', 'error'); return; }
-  if (!purchaseDate) { showToast('Purchase date is required.', 'error'); return; }
-
-  const data = {
-    name,
-    category: document.getElementById('f-category').value,
-    serial: document.getElementById('f-serial').value,
-    brand: document.getElementById('f-brand').value,
-    status: document.getElementById('f-status').value,
-    assignedTo: document.getElementById('f-assigned').value,
-    location: document.getElementById('f-location').value,
-    department: document.getElementById('f-department').value,
-    purchaseDate,
-    purchaseCost: parseFloat(cost) || 0,
-    salvageValue: parseFloat(document.getElementById('f-salvage').value) || 0,
-    usefulLife: parseFloat(document.getElementById('f-life').value) || 5,
-    depMethod: document.getElementById('f-dep-method').value,
-    warranty: document.getElementById('f-warranty').value,
-    vendor: document.getElementById('f-vendor').value,
-    po: document.getElementById('f-po').value,
-    notes: document.getElementById('f-notes').value,
-    condition: document.getElementById('f-condition').value,
-    lastMaint: document.getElementById('f-last-maint').value,
-    nextMaint: document.getElementById('f-next-maint').value,
-    maintCost: parseFloat(document.getElementById('f-maint-cost').value) || 0,
-  };
-
-  if (editingId) {
-    const idx = assets.findIndex(a => a.id === editingId);
-    data.id = editingId;
-    assets[idx] = data;
-    addAudit('Updated', `${data.name} (${data.id}) was updated`, 'info');
-    showToast(`✅ "${data.name}" updated successfully`, 'success');
-  } else {
-    const num = (assets.length + 1).toString().padStart(3, '0');
-    data.id = 'AST-' + (Math.max(0, ...assets.map(a => parseInt(a.id.split('-')[1]||0))) + 1).toString().padStart(3, '0');
-    assets.push(data);
-    addAudit('Added', `${data.name} (${data.id}) added to inventory`, 'success');
-    showToast(`✅ "${data.name}" added successfully`, 'success');
-  }
-
-  saveAssets();
-  closeModal('modal-asset');
-  if (currentView === 'dashboard') renderDashboard();
-  else if (currentView === 'assets') renderAssets();
-  else if (currentView === 'depreciation') renderDepreciation();
-  else if (currentView === 'reports') renderReports();
-}
-
-function deleteAsset(id) {
-  const a = assets.find(x => x.id === id);
-  if (!a || !confirm(`Delete "${a.name}" (${a.id})? This cannot be undone.`)) return;
-  assets = assets.filter(x => x.id !== id);
-  addAudit('Deleted', `${a.name} (${a.id}) was removed from inventory`, 'danger');
-  saveAssets();
-  showToast(`🗑 "${a.name}" deleted`, 'error');
-  renderAssets();
-  updateNavBadges();
-}
-
-// ═══════════════════════════════════════════════
-// VIEW ASSET DETAIL
-// ═══════════════════════════════════════════════
-
-function viewAsset(id) {
-  const a = assets.find(x => x.id === id);
-  if (!a) return;
-  const d = calcDepreciation(a);
-  const pct = Math.round(d.pct);
-  const barColor = pct > 80 ? 'var(--danger)' : pct > 50 ? 'var(--warning)' : 'var(--success)';
-  const methodLabel = { 'straight-line':'Straight-Line (SLD)', 'declining-balance':'Declining Balance (DBD)', 'sum-of-years':'Sum-of-Years (SYD)', 'none':'Non-depreciable' }[a.depMethod] || a.depMethod;
-
-  document.getElementById('detail-title').textContent = a.name;
-  document.getElementById('detail-body').innerHTML = `
-    <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px">
-      ${statusBadge(a.status)}
-      <span class="chip">${a.category}</span>
-      <span class="mono" style="font-size:12px">${a.id}</span>
-    </div>
-
-    <div class="detail-section">
-      <div class="detail-section-title">General Information</div>
-      <div class="detail-grid">
-        <div class="detail-row"><div class="detail-key">Name</div><div class="detail-val">${a.name}</div></div>
-        <div class="detail-row"><div class="detail-key">Brand / Model</div><div class="detail-val">${a.brand||'—'}</div></div>
-        <div class="detail-row"><div class="detail-key">Serial Number</div><div class="detail-val" style="font-family:var(--font-mono)">${a.serial||'—'}</div></div>
-        <div class="detail-row"><div class="detail-key">Category</div><div class="detail-val">${a.category}</div></div>
-        <div class="detail-row"><div class="detail-key">Assigned To</div><div class="detail-val">${a.assignedTo||'—'}</div></div>
-        <div class="detail-row"><div class="detail-key">Location</div><div class="detail-val">${a.location||'—'}</div></div>
-        <div class="detail-row"><div class="detail-key">Department</div><div class="detail-val">${a.department||'—'}</div></div>
-        <div class="detail-row"><div class="detail-key">Condition</div><div class="detail-val">${a.condition||'—'}</div></div>
-      </div>
-    </div>
-
-    <div class="detail-section">
-      <div class="detail-section-title">Financial Details</div>
-      <div class="detail-grid">
-        <div class="detail-row"><div class="detail-key">Purchase Date</div><div class="detail-val">${a.purchaseDate||'—'}</div></div>
-        <div class="detail-row"><div class="detail-key">Purchase Cost</div><div class="detail-val" style="color:var(--text)">₱${fmt(a.purchaseCost)}</div></div>
-        <div class="detail-row"><div class="detail-key">Salvage Value</div><div class="detail-val">₱${fmt(a.salvageValue)}</div></div>
-        <div class="detail-row"><div class="detail-key">Useful Life</div><div class="detail-val">${a.usefulLife} years</div></div>
-        <div class="detail-row"><div class="detail-key">Dep. Method</div><div class="detail-val" style="color:var(--purple)">${methodLabel}</div></div>
-        <div class="detail-row"><div class="detail-key">Annual Dep.</div><div class="detail-val" style="color:var(--danger)">₱${fmt(d.annualDep)}</div></div>
-        <div class="detail-row"><div class="detail-key">Monthly Dep.</div><div class="detail-val" style="color:var(--danger)">₱${fmt(d.monthlyDep)}</div></div>
-        <div class="detail-row"><div class="detail-key">Accumulated Dep.</div><div class="detail-val" style="color:var(--danger)">₱${fmt(d.accDep)}</div></div>
-        <div class="detail-row"><div class="detail-key">Net Book Value</div><div class="detail-val" style="color:var(--success)">₱${fmt(d.bookValue)}</div></div>
-        <div class="detail-row"><div class="detail-key">Remaining Life</div><div class="detail-val">${d.remainingLife > 0 ? d.remainingLife.toFixed(1) + ' years' : 'Fully Depreciated'}</div></div>
-      </div>
-      ${a.depMethod !== 'none' ? `<div style="margin-top:12px">
-        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-muted);margin-bottom:4px"><span>Depreciation Progress</span><span>${pct}%</span></div>
-        <div class="dep-full-bar"><div class="dep-full-fill" style="width:${pct}%;background:${barColor}"></div></div>
-      </div>` : ''}
-    </div>
-
-    <div class="detail-section">
-      <div class="detail-section-title">Procurement & Warranty</div>
-      <div class="detail-grid">
-        <div class="detail-row"><div class="detail-key">Vendor</div><div class="detail-val">${a.vendor||'—'}</div></div>
-        <div class="detail-row"><div class="detail-key">PO / Invoice</div><div class="detail-val" style="font-family:var(--font-mono)">${a.po||'—'}</div></div>
-        <div class="detail-row"><div class="detail-key">Warranty Expiry</div><div class="detail-val">${a.warranty||'—'}</div></div>
-      </div>
-    </div>
-
-    <div class="detail-section">
-      <div class="detail-section-title">Maintenance</div>
-      <div class="detail-grid">
-        <div class="detail-row"><div class="detail-key">Last Maintenance</div><div class="detail-val">${a.lastMaint||'—'}</div></div>
-        <div class="detail-row"><div class="detail-key">Next Maintenance</div><div class="detail-val">${a.nextMaint||'—'}</div></div>
-        <div class="detail-row"><div class="detail-key">Maintenance Cost</div><div class="detail-val">₱${fmt(a.maintCost||0)}</div></div>
-      </div>
-    </div>
-
-    ${a.notes ? `<div class="detail-section"><div class="detail-section-title">Notes</div><div style="font-size:13px;color:var(--text-muted);line-height:1.6">${a.notes}</div></div>` : ''}
-  `;
-  document.getElementById('detail-edit-btn').onclick = () => { closeModal('modal-detail'); openEditModal(id); };
-  document.getElementById('modal-detail').classList.add('open');
-}
-
-// ═══════════════════════════════════════════════
-// EXPORT / IMPORT
-// ═══════════════════════════════════════════════
-
-function exportCSV() {
-  const headers = ['ID','Name','Category','Serial','Brand','Status','Assigned To','Location','Department','Purchase Date','Cost','Salvage','Useful Life','Dep Method','Book Value','Acc Depreciation','Warranty','Vendor','PO','Condition','Notes'];
-  const rows = assets.map(a => {
-    const d = calcDepreciation(a);
-    return [a.id, a.name, a.category, a.serial, a.brand, a.status, a.assignedTo, a.location, a.department, a.purchaseDate, a.purchaseCost, a.salvageValue, a.usefulLife, a.depMethod, d.bookValue.toFixed(2), d.accDep.toFixed(2), a.warranty, a.vendor, a.po, a.condition, a.notes].map(v => `"${(v||'').toString().replace(/"/g,'""')}"`).join(',');
-  });
-  const csv = [headers.join(','), ...rows].join('\n');
-  const blob = new Blob([csv], { type: 'text/csv' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url; a.download = `AssetCore_Export_${new Date().toISOString().slice(0,10)}.csv`;
-  a.click(); URL.revokeObjectURL(url);
-  addAudit('Exported', `Asset list exported to CSV (${assets.length} records)`, 'info');
-  showToast(`⬇ Exported ${assets.length} assets to CSV`, 'success');
-}
-
-function openImport() {
-  const input = document.createElement('input');
-  input.type = 'file'; input.accept = '.json';
-  input.onchange = e => {
-    const file = e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = ev => {
-      try {
-        const data = JSON.parse(ev.target.result);
-        if (Array.isArray(data)) {
-          assets = data;
-          saveAssets();
-          renderDashboard();
-          showToast(`⬆ Imported ${data.length} assets`, 'success');
-          addAudit('Imported', `${data.length} assets imported from JSON`, 'info');
+        // ═══════════════════════════════════════
+        // DATA
+        // ═══════════════════════════════════════
+        let assets = JSON.parse(localStorage.getItem('ams_assets') || '[]');
+        let auditLog = JSON.parse(localStorage.getItem('ams_audit') || '[]');
+        let editingId = null, currentView = 'dashboard', sortCol = 'id', sortDir = 1, assetPage = 1;
+        const PAGE_SIZE = 10;
+
+        if (!assets.length) {
+            assets = [
+                { id: 'AST-001', name: 'Dell XPS 15 Laptop', category: 'Hardware', serial: 'SN-DX15-001', brand: 'Dell XPS 15', status: 'assigned', assignedTo: 'Juan dela Cruz', location: 'Office 2B', department: 'IT', purchaseDate: '2022-03-15', purchaseCost: 85000, salvageValue: 5000, usefulLife: 5, depMethod: 'straight-line', warranty: '2025-03-15', vendor: 'Acer PH', po: 'PO-2022-001', notes: 'Primary work laptop.', condition: 'Good', lastMaint: '2024-01-10', nextMaint: '2025-01-10', maintCost: 0 },
+                { id: 'AST-002', name: 'HP LaserJet Printer', category: 'Hardware', serial: 'SN-HP-002', brand: 'HP LaserJet Pro', status: 'available', assignedTo: '', location: 'Stock Room', department: 'Admin', purchaseDate: '2021-06-01', purchaseCost: 32000, salvageValue: 2000, usefulLife: 7, depMethod: 'straight-line', warranty: '2024-06-01', vendor: 'HP Philippines', po: 'PO-2021-040', notes: 'Color laser printer.', condition: 'Good', lastMaint: '2024-03-01', nextMaint: '2025-03-01', maintCost: 1500 },
+                { id: 'AST-003', name: 'Toyota Vios Company Car', category: 'Vehicle', serial: 'ABC-1234', brand: 'Toyota Vios 2021', status: 'assigned', assignedTo: 'Maria Santos', location: 'Parking B', department: 'Management', purchaseDate: '2021-01-10', purchaseCost: 850000, salvageValue: 100000, usefulLife: 10, depMethod: 'declining-balance', warranty: '2024-01-10', vendor: 'Toyota Motor PH', po: 'PO-2021-003', notes: 'Executive vehicle.', condition: 'Excellent', lastMaint: '2024-09-01', nextMaint: '2025-03-01', maintCost: 8000 },
+                { id: 'AST-004', name: 'Microsoft 365 License', category: 'Software', serial: 'MS365-XXXX', brand: 'Microsoft', status: 'assigned', assignedTo: 'IT Dept (25 users)', location: 'Cloud', department: 'IT', purchaseDate: '2023-01-01', purchaseCost: 45000, salvageValue: 0, usefulLife: 3, depMethod: 'straight-line', warranty: '2026-01-01', vendor: 'Microsoft', po: 'PO-2023-010', notes: 'Annual subscription.', condition: 'Excellent', lastMaint: '', nextMaint: '', maintCost: 0 },
+                { id: 'AST-005', name: 'Ergonomic Chair', category: 'Furniture', serial: 'FRN-CHR-005', brand: 'Hbada Pro', status: 'available', assignedTo: '', location: 'Office 3F', department: 'HR', purchaseDate: '2022-08-20', purchaseCost: 12000, salvageValue: 1000, usefulLife: 10, depMethod: 'straight-line', warranty: '2024-08-20', vendor: 'IKEA PH', po: 'PO-2022-055', notes: 'Standing desk chair.', condition: 'Good', lastMaint: '', nextMaint: '', maintCost: 0 },
+                { id: 'AST-006', name: 'Cisco Network Switch', category: 'Equipment', serial: 'CSC-SW-006', brand: 'Cisco Catalyst 2960', status: 'maintenance', assignedTo: '', location: 'Server Room', department: 'IT', purchaseDate: '2020-05-05', purchaseCost: 75000, salvageValue: 5000, usefulLife: 8, depMethod: 'straight-line', warranty: '2023-05-05', vendor: 'Cisco Systems', po: 'PO-2020-012', notes: 'Core switch. Firmware update.', condition: 'Fair', lastMaint: '2024-11-20', nextMaint: '2024-12-20', maintCost: 5000 },
+                { id: 'AST-007', name: 'Apple MacBook Air M2', category: 'Hardware', serial: 'SN-MBA-007', brand: 'Apple MacBook Air', status: 'assigned', assignedTo: 'Ana Reyes', location: 'Design Studio', department: 'Design', purchaseDate: '2023-07-10', purchaseCost: 72000, salvageValue: 8000, usefulLife: 5, depMethod: 'straight-line', warranty: '2026-07-10', vendor: 'Apple Store PH', po: 'PO-2023-070', notes: 'Design workstation.', condition: 'Excellent', lastMaint: '', nextMaint: '', maintCost: 0 },
+                { id: 'AST-008', name: 'Panasonic Projector', category: 'Equipment', serial: 'PAN-PRJ-008', brand: 'Panasonic PT-VX615', status: 'available', assignedTo: '', location: 'Conference Room A', department: 'Admin', purchaseDate: '2019-11-01', purchaseCost: 55000, salvageValue: 3000, usefulLife: 8, depMethod: 'sum-of-years', warranty: '2022-11-01', vendor: 'Panasonic PH', po: 'PO-2019-088', notes: 'Conference room projector.', condition: 'Fair', lastMaint: '2024-06-01', nextMaint: '2025-06-01', maintCost: 2500 },
+                { id: 'AST-009', name: 'Samsung Galaxy Tab S9', category: 'Hardware', serial: 'SAM-TAB-009', brand: 'Samsung Galaxy Tab S9', status: 'lost', assignedTo: 'Pedro Reyes (Lost)', location: 'Unknown', department: 'Sales', purchaseDate: '2023-03-15', purchaseCost: 42000, salvageValue: 5000, usefulLife: 4, depMethod: 'straight-line', warranty: '2026-03-15', vendor: 'Samsung PH', po: 'PO-2023-030', notes: 'Reported lost 2024-10-05.', condition: 'Unknown', lastMaint: '', nextMaint: '', maintCost: 0 },
+                { id: 'AST-010', name: 'Standing Desk (Height Adj.)', category: 'Furniture', serial: 'DSK-010', brand: 'Flexispot E7', status: 'available', assignedTo: '', location: 'Office 4A', department: 'Finance', purchaseDate: '2022-12-01', purchaseCost: 18000, salvageValue: 1500, usefulLife: 15, depMethod: 'straight-line', warranty: '2027-12-01', vendor: 'Flexispot PH', po: 'PO-2022-098', notes: 'Electric height-adjustable desk.', condition: 'Good', lastMaint: '', nextMaint: '', maintCost: 0 },
+                { id: 'AST-011', name: 'Forklift Machine', category: 'Equipment', serial: 'FLF-WH-011', brand: 'Toyota 8FGU25', status: 'maintenance', assignedTo: 'Warehouse Team', location: 'Warehouse', department: 'Logistics', purchaseDate: '2018-06-01', purchaseCost: 950000, salvageValue: 80000, usefulLife: 15, depMethod: 'declining-balance', warranty: '2021-06-01', vendor: 'Toyota Industrial', po: 'PO-2018-004', notes: 'Main warehouse forklift.', condition: 'Fair', lastMaint: '2024-10-01', nextMaint: '2024-12-01', maintCost: 25000 },
+                { id: 'AST-012', name: 'HP Monitor 27"', category: 'Hardware', serial: 'MON-HP-012', brand: 'HP E27 G4', status: 'retired', assignedTo: '', location: 'Storage', department: 'IT', purchaseDate: '2017-02-01', purchaseCost: 18000, salvageValue: 500, usefulLife: 7, depMethod: 'straight-line', warranty: '2020-02-01', vendor: 'HP Philippines', po: 'PO-2017-011', notes: 'Retired — replaced.', condition: 'Poor', lastMaint: '2023-01-01', nextMaint: '', maintCost: 0 },
+            ];
+            saveAssets();
+            addAudit('system', 'System initialized with 12 sample assets', 'info');
         }
-      } catch { showToast('Invalid JSON file', 'error'); }
-    };
-    reader.readAsText(file);
-  };
-  input.click();
-}
 
-// ═══════════════════════════════════════════════
-// HELPERS
-// ═══════════════════════════════════════════════
+        function saveAssets() { localStorage.setItem('ams_assets', JSON.stringify(assets)); updateNavBadges(); }
+        function saveAudit() { localStorage.setItem('ams_audit', JSON.stringify(auditLog)); }
+        function addAudit(action, detail, type = 'info') { auditLog.unshift({ action, detail, type, ts: new Date().toISOString(), user: 'Admin' }); if (auditLog.length > 500) auditLog.pop(); saveAudit(); }
 
-function statusBadge(s) {
-  const map = { available:'badge-available', assigned:'badge-assigned', maintenance:'badge-maintenance', retired:'badge-retired', lost:'badge-lost' };
-  const label = s.charAt(0).toUpperCase() + s.slice(1);
-  return `<span class="badge ${map[s]||''}">${label}</span>`;
-}
-function fmt(n) { return (parseFloat(n)||0).toLocaleString('en-PH', { minimumFractionDigits:2, maximumFractionDigits:2 }); }
-function fmtShort(n) {
-  n = parseFloat(n)||0;
-  if (n >= 1000000) return (n/1000000).toFixed(1)+'M';
-  if (n >= 1000) return (n/1000).toFixed(0)+'K';
-  return n.toFixed(0);
-}
-function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-function showToast(msg, type='info') {
-  const t = document.createElement('div');
-  t.className = `toast ${type}`;
-  t.textContent = msg;
-  document.getElementById('toasts').appendChild(t);
-  setTimeout(() => t.remove(), 3500);
-}
-function switchTab(el, target) {
-  el.closest('.tabs').querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-  el.classList.add('active');
-  const parent = el.closest('.view') || document;
-  ['rep-overview','rep-category','rep-cost'].forEach(id => {
-    const el2 = document.getElementById(id);
-    if (el2) el2.style.display = id === target ? '' : 'none';
-  });
-  if (target === 'rep-category' || target === 'rep-cost') renderReports();
-}
-function switchModalTab(el, target) {
-  document.querySelectorAll('#modal-asset .tab').forEach(t => t.classList.remove('active'));
-  el.classList.add('active');
-  ['mtab-info','mtab-finance','mtab-notes'].forEach(id => {
-    document.getElementById(id).style.display = id === target ? '' : 'none';
-  });
-}
+        // ═══════════════════════════════════════
+        // SIDEBAR / NAV
+        // ═══════════════════════════════════════
+        function toggleSidebar() {
+            const s = document.getElementById('sidebar'), b = document.getElementById('sidebar-backdrop');
+            const open = s.classList.toggle('mobile-open');
+            open ? b.classList.add('open') : b.classList.remove('open');
+        }
+        function closeSidebar() {
+            document.getElementById('sidebar').classList.remove('mobile-open');
+            document.getElementById('sidebar-backdrop').classList.remove('open');
+        }
 
-// Close modals on overlay click
-document.querySelectorAll('.modal-overlay').forEach(overlay => {
-  overlay.addEventListener('click', e => { if (e.target === overlay) overlay.classList.remove('open'); });
-});
+        // ═══════════════════════════════════════
+        // DEPRECIATION
+        // ═══════════════════════════════════════
+        function calcDepreciation(a) {
+            if (a.depMethod === 'none' || !a.purchaseCost || !a.purchaseDate) return { accDep: 0, bookValue: a.purchaseCost || 0, monthlyDep: 0, annualDep: 0, pct: 0, yearsElapsed: 0, remainingLife: a.usefulLife || 0 };
+            const cost = +a.purchaseCost || 0, salvage = +a.salvageValue || 0, life = +a.usefulLife || 5;
+            const d0 = new Date(a.purchaseDate), now = new Date();
+            const mo = (now.getFullYear() - d0.getFullYear()) * 12 + (now.getMonth() - d0.getMonth());
+            const ye = mo / 12;
+            let accDep = 0, annualDep = 0;
+            if (a.depMethod === 'straight-line') { annualDep = (cost - salvage) / life; accDep = Math.min(annualDep * ye, cost - salvage); }
+            else if (a.depMethod === 'declining-balance') { const r = 2 / life; let bv = cost; for (let y = 0; y < Math.min(ye, life); y++) { const yd = bv * r; accDep += yd; bv -= yd; } accDep = Math.min(accDep, cost - salvage); annualDep = (cost - salvage) * r; }
+            else if (a.depMethod === 'sum-of-years') { const n = life, S = (n * (n + 1)) / 2; for (let y = 0; y < Math.min(Math.floor(ye), life); y++)accDep += ((n - y) / S) * (cost - salvage); accDep = Math.min(accDep, cost - salvage); annualDep = (n / S) * (cost - salvage); }
+            const bookValue = Math.max(cost - accDep, salvage);
+            return { accDep, bookValue, monthlyDep: annualDep / 12, annualDep, pct: cost > 0 ? Math.min((accDep / (cost - salvage || 1)) * 100, 100) : 0, yearsElapsed: ye, remainingLife: Math.max(life - ye, 0) };
+        }
 
-// Init
-updateNavBadges();
-renderDashboard();
+        // ═══════════════════════════════════════
+        // NAVIGATE
+        // ═══════════════════════════════════════
+        function navigate(view, filter = '') {
+            currentView = view;
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.getElementById('view-' + view).classList.add('active');
+            const names = { dashboard: 'Dashboard', assets: 'All Assets', availability: 'Availability', depreciation: 'Depreciation', reports: 'Reports', audit: 'Audit Log' };
+            document.getElementById('page-title').textContent = names[view] || view;
+            // bottom nav
+            document.querySelectorAll('.bnav-item').forEach(b => b.classList.remove('active'));
+            const bn = document.getElementById('bn-' + view); if (bn) bn.classList.add('active');
+            if (view === 'dashboard') renderDashboard();
+            else if (view === 'assets') { if (filter) document.getElementById('filter-status').value = filter; renderAssets(); }
+            else if (view === 'availability') searchAvailability();
+            else if (view === 'depreciation') renderDepreciation();
+            else if (view === 'reports') renderReports();
+            else if (view === 'audit') renderAudit();
+        }
+        function updateNavBadges() {
+            document.getElementById('nb-total').textContent = assets.length;
+            document.getElementById('nb-maint').textContent = assets.filter(a => a.status === 'maintenance').length;
+        }
+
+        // ═══════════════════════════════════════
+        // DASHBOARD
+        // ═══════════════════════════════════════
+        function renderDashboard() {
+            let nbv = 0, dep = 0;
+            assets.forEach(a => { const d = calcDepreciation(a); nbv += d.bookValue; dep += d.accDep; });
+            document.getElementById('s-total').textContent = assets.length;
+            document.getElementById('s-available').textContent = assets.filter(a => a.status === 'available').length;
+            document.getElementById('s-maintenance').textContent = assets.filter(a => a.status === 'maintenance').length;
+            document.getElementById('s-value').textContent = '₱' + fmtShort(nbv);
+            document.getElementById('s-dep').textContent = '₱' + fmtShort(dep);
+            const recent = [...assets].slice(-5).reverse();
+            // Desktop table
+            document.getElementById('dashboard-table').innerHTML = recent.map(a => {
+                const d = calcDepreciation(a);
+                return `<tr><td class="mono">${a.id}</td><td><strong>${a.name}</strong></td><td><span class="chip">${a.category}</span></td><td>${statusBadge(a.status)}</td><td>${a.assignedTo || '<span class="text-muted">—</span>'}</td><td style="font-family:var(--font-mono);color:var(--success)">₱${fmt(d.bookValue)}</td><td><button class="btn btn-secondary btn-sm" onclick="viewAsset('${a.id}')">View</button> <button class="btn btn-secondary btn-sm" onclick="openEditModal('${a.id}')">Edit</button></td></tr>`;
+            }).join('') || '<tr><td colspan="7" class="table-empty"><div class="empty-icon">📦</div>No assets.</td></tr>';
+            // Mobile cards
+            document.getElementById('dashboard-cards').innerHTML = recent.map(a => assetCard(a)).join('');
+            updateNavBadges();
+        }
+
+        // ═══════════════════════════════════════
+        // ASSETS
+        // ═══════════════════════════════════════
+        function getFilteredAssets() {
+            const q = (document.getElementById('asset-search')?.value || '').toLowerCase();
+            const st = document.getElementById('filter-status')?.value || '';
+            const cat = document.getElementById('filter-cat')?.value || '';
+            const loc = document.getElementById('filter-loc')?.value || '';
+            return assets.filter(a => {
+                const mq = !q || [a.name, a.id, a.serial, a.brand, a.assignedTo, a.location, a.department].some(f => (f || '').toLowerCase().includes(q));
+                return mq && (!st || a.status === st) && (!cat || a.category === cat) && (!loc || a.location === loc);
+            });
+        }
+        function filterAssets() { assetPage = 1; renderAssets(); }
+        function sortAssets(col) { if (sortCol === col) sortDir *= -1; else { sortCol = col; sortDir = 1; } renderAssets(); }
+
+        function renderAssets() {
+            const locs = [...new Set(assets.map(a => a.location).filter(Boolean))].sort();
+            const locSel = document.getElementById('filter-loc'); const curLoc = locSel.value;
+            locSel.innerHTML = '<option value="">All Locations</option>' + locs.map(l => `<option value="${l}"${l === curLoc ? ' selected' : ''}>${l}</option>`).join('');
+            let filtered = getFilteredAssets();
+            filtered.sort((a, b) => { let av = a[sortCol] || '', bv = b[sortCol] || ''; if (!isNaN(av) && !isNaN(bv)) { av = +av; bv = +bv; } return av < bv ? -sortDir : av > bv ? sortDir : 0; });
+            const total = filtered.length;
+            const pages = Math.ceil(total / PAGE_SIZE) || 1;
+            if (assetPage > pages) assetPage = Math.max(1, pages);
+            const start = (assetPage - 1) * PAGE_SIZE;
+            const paged = filtered.slice(start, start + PAGE_SIZE);
+            document.getElementById('asset-count').textContent = `${total} asset${total !== 1 ? 's' : ''}`;
+
+            // Desktop table
+            document.getElementById('assets-table').innerHTML = paged.map(a => {
+                const d = calcDepreciation(a); const pct = Math.round(d.pct);
+                const bc = pct > 80 ? 'var(--danger)' : pct > 50 ? 'var(--warning)' : 'var(--success)';
+                return `<tr><td class="mono">${a.id}</td><td><strong>${a.name}</strong><br><span class="text-muted" style="font-size:11px">${a.brand || ''}</span></td><td><span class="chip">${a.category}</span></td><td style="font-size:11px;color:var(--text-muted)">${a.serial || '—'}</td><td>${statusBadge(a.status)}</td><td>${a.assignedTo || '<span class="text-muted">—</span>'}</td><td style="font-size:12px">${a.location || '—'}</td><td style="font-size:12px">${a.purchaseDate || '—'}</td><td style="font-family:var(--font-mono);font-size:12px">₱${fmt(a.purchaseCost)}</td><td style="font-family:var(--font-mono);font-size:12px;color:var(--success)">₱${fmt(d.bookValue)}</td><td>${a.depMethod !== 'none' ? `<div class="dep-bar-wrap"><div class="dep-bar-track"><div class="dep-bar-fill" style="width:${pct}%;background:${bc}"></div></div><div class="dep-pct">${pct}% — ₱${fmt(d.accDep)}</div></div>` : '<span class="text-muted">—</span>'}</td><td><button class="btn btn-secondary btn-sm" onclick="viewAsset('${a.id}')">👁</button> <button class="btn btn-secondary btn-sm" onclick="openEditModal('${a.id}')">✏</button> <button class="btn btn-danger btn-sm" onclick="deleteAsset('${a.id}')">🗑</button></td></tr>`;
+            }).join('') || '<tr><td colspan="12" class="table-empty"><div class="empty-icon">🔍</div>No assets match.</td></tr>';
+
+            // Pagination (desktop)
+            document.getElementById('pagination-info').textContent = total > 0 ? `${start + 1}–${Math.min(start + PAGE_SIZE, total)} of ${total}` : '';
+            renderPageBtns('pagination-btns', pages, assetPage);
+
+            // Mobile cards
+            document.getElementById('assets-cards').innerHTML = paged.map(a => assetCard(a)).join('') || `<div style="text-align:center;padding:40px;color:var(--text-muted)"><div style="font-size:36px;margin-bottom:10px">🔍</div>No assets match.</div>`;
+            // Mobile pagination
+            const mp = document.getElementById('mobile-pagination');
+            if (pages > 1) { mp.style.display = 'flex'; document.getElementById('mobile-pagination-info').textContent = `${start + 1}–${Math.min(start + PAGE_SIZE, total)} of ${total}`; renderPageBtns('mobile-pagination-btns', pages, assetPage); }
+            else mp.style.display = 'none';
+        }
+
+        function renderPageBtns(containerId, pages, current) {
+            const el = document.getElementById(containerId); el.innerHTML = '';
+            for (let i = 1; i <= pages; i++) { const b = document.createElement('button'); b.className = 'page-btn' + (i === current ? ' active' : ''); b.textContent = i; b.onclick = () => { assetPage = i; renderAssets(); }; el.appendChild(b); }
+        }
+
+        function assetCard(a) {
+            const d = calcDepreciation(a); const pct = Math.round(d.pct);
+            const bc = pct > 80 ? 'var(--danger)' : pct > 50 ? 'var(--warning)' : 'var(--success)';
+            return `<div class="asset-card">
+        <div class="asset-card-top">
+          <div><div class="asset-card-name">${a.name}</div><div class="asset-card-id">${a.id}</div></div>
+          ${statusBadge(a.status)}
+        </div>
+        <div class="asset-card-rows">
+          <div class="asset-card-row"><div class="asset-card-key">Category</div><div class="asset-card-val">${a.category}</div></div>
+          <div class="asset-card-row"><div class="asset-card-key">Location</div><div class="asset-card-val">${a.location || '—'}</div></div>
+          <div class="asset-card-row"><div class="asset-card-key">Assigned To</div><div class="asset-card-val">${a.assignedTo || '—'}</div></div>
+          <div class="asset-card-row"><div class="asset-card-key">Book Value</div><div class="asset-card-val" style="color:var(--success)">₱${fmt(d.bookValue)}</div></div>
+        </div>
+        ${a.depMethod !== 'none' ? `<div class="dep-mini"><div class="dep-mini-bar"><div class="dep-mini-fill" style="width:${pct}%;background:${bc}"></div></div><div class="dep-mini-label">Dep: ${pct}% · ₱${fmt(d.accDep)}</div></div>` : ''}
+        <div class="asset-card-actions" style="margin-top:10px;">
+          <button class="btn btn-secondary btn-sm" onclick="viewAsset('${a.id}')">👁 View</button>
+          <button class="btn btn-secondary btn-sm" onclick="openEditModal('${a.id}')">✏ Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteAsset('${a.id}')">🗑</button>
+        </div>
+      </div>`;
+        }
+
+        // ═══════════════════════════════════════
+        // AVAILABILITY
+        // ═══════════════════════════════════════
+        function searchAvailability() {
+            const q = (document.getElementById('avail-search').value || '').toLowerCase();
+            const cat = document.getElementById('avail-cat').value;
+            const st = document.getElementById('avail-status').value;
+            const results = assets.filter(a => {
+                const mq = !q || [a.name, a.category, a.location, a.brand, a.id].some(f => (f || '').toLowerCase().includes(q));
+                return mq && (!cat || a.category === cat) && (!st || a.status === st);
+            });
+            const container = document.getElementById('avail-results');
+            if (!results.length) { container.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--text-muted)"><div style="font-size:40px;margin-bottom:10px">🔍</div>No equipment found.</div>`; return; }
+            container.innerHTML = results.map(a => {
+                const d = calcDepreciation(a);
+                return `<div class="avail-card">
+          <div class="avail-card-header"><div><div class="avail-card-name">${a.name}</div><div class="mono" style="margin-top:2px;font-size:11px">${a.id}</div></div>${statusBadge(a.status)}</div>
+          <div class="avail-card-detail">Category: <span>${a.category}</span></div>
+          <div class="avail-card-detail">Location: <span>${a.location || '—'}</span></div>
+          <div class="avail-card-detail">Brand: <span>${a.brand || '—'}</span></div>
+          ${a.status === 'assigned' ? `<div class="avail-card-detail">Assigned: <span>${a.assignedTo}</span></div>` : ''}
+          ${a.status === 'maintenance' ? `<div class="avail-card-detail">Next Service: <span>${a.nextMaint || 'TBD'}</span></div>` : ''}
+          <div class="avail-card-detail">Condition: <span>${a.condition || '—'}</span></div>
+          <div class="avail-card-detail">Book Value: <span style="color:var(--success)">₱${fmt(d.bookValue)}</span></div>
+          <div style="display:flex;gap:6px;margin-top:6px">
+            <button class="btn btn-secondary btn-sm" onclick="viewAsset('${a.id}')" style="flex:1">View</button>
+            ${a.status === 'available' ? `<button class="btn btn-success btn-sm" onclick="quickAssign('${a.id}')" style="flex:1">Assign →</button>` : ''}
+          </div>
+        </div>`;
+            }).join('');
+        }
+        function quickAssign(id) {
+            const a = assets.find(x => x.id === id); if (!a) return;
+            const name = prompt(`Assign "${a.name}" to:`); if (!name) return;
+            a.assignedTo = name; a.status = 'assigned'; saveAssets();
+            addAudit('Assigned', `${a.name} (${a.id}) assigned to ${name}`, 'info');
+            showToast(`✅ Assigned to ${name}`, 'success'); searchAvailability();
+        }
+
+        // ═══════════════════════════════════════
+        // DEPRECIATION
+        // ═══════════════════════════════════════
+        function renderDepreciation() {
+            const filter = document.getElementById('dep-filter').value;
+            const filtered = filter ? assets.filter(a => a.category === filter) : assets;
+            let acc = 0, nbv = 0, fully = 0;
+            filtered.forEach(a => { const d = calcDepreciation(a); acc += d.accDep; nbv += d.bookValue; if (d.pct >= 100) fully++; });
+            document.getElementById('dep-total-acc').textContent = '₱' + fmtShort(acc);
+            document.getElementById('dep-total-nbv').textContent = '₱' + fmtShort(nbv);
+            document.getElementById('dep-fully').textContent = fully;
+            const ml = { 'straight-line': 'SLD', 'declining-balance': 'DBD', 'sum-of-years': 'SYD' };
+            document.getElementById('dep-cards').innerHTML = filtered.filter(a => a.depMethod !== 'none').map(a => {
+                const d = calcDepreciation(a); const pct = Math.round(d.pct);
+                const bc = pct > 80 ? 'var(--danger)' : pct > 50 ? 'var(--warning)' : 'var(--success)';
+                return `<div class="dep-card">
+          <div class="dep-card-header"><div><div class="dep-card-name">${a.name}</div><div class="dep-card-id">${a.id} · ${a.category}</div></div><div class="dep-method">${ml[a.depMethod] || a.depMethod}</div></div>
+          <div class="dep-row"><span class="dep-row-label">Purchase Cost</span><span class="dep-row-val">₱${fmt(a.purchaseCost)}</span></div>
+          <div class="dep-row"><span class="dep-row-label">Salvage Value</span><span class="dep-row-val">₱${fmt(a.salvageValue)}</span></div>
+          <div class="dep-row"><span class="dep-row-label">Annual Dep.</span><span class="dep-row-val red">₱${fmt(d.annualDep)}</span></div>
+          <div class="dep-row"><span class="dep-row-label">Monthly Dep.</span><span class="dep-row-val red">₱${fmt(d.monthlyDep)}</span></div>
+          <div class="dep-row"><span class="dep-row-label">Accumulated</span><span class="dep-row-val red">₱${fmt(d.accDep)}</span></div>
+          <div class="dep-row"><span class="dep-row-label">Net Book Value</span><span class="dep-row-val green">₱${fmt(d.bookValue)}</span></div>
+          <div class="dep-row"><span class="dep-row-label">Remaining Life</span><span class="dep-row-val">${d.remainingLife > 0 ? d.remainingLife.toFixed(1) + ' yrs' : 'Fully Dep.'}</span></div>
+          <div class="dep-full-bar"><div class="dep-full-fill" style="width:${pct}%;background:${bc}"></div></div>
+          <div class="dep-labels"><span>${a.purchaseDate}</span><span>${pct}%</span></div>
+        </div>`;
+            }).join('') || '<div style="color:var(--text-muted);padding:20px">No depreciable assets.</div>';
+        }
+
+        // ═══════════════════════════════════════
+        // REPORTS
+        // ═══════════════════════════════════════
+        function renderReports() {
+            const statuses = ['available', 'assigned', 'maintenance', 'retired', 'lost'];
+            const sColors = { available: 'var(--success)', assigned: 'var(--accent)', maintenance: 'var(--warning)', retired: 'var(--danger)', lost: 'var(--purple)' };
+            const maxSt = Math.max(...statuses.map(s => assets.filter(a => a.status === s).length), 1);
+            document.getElementById('chart-status').innerHTML = statuses.map(s => { const c = assets.filter(a => a.status === s).length; return `<div class="bar-item"><div class="bar-label">${s.slice(0, 1).toUpperCase() + s.slice(1)}</div><div class="bar-track"><div class="bar-fill" style="width:${(c / maxSt) * 100}%;background:${sColors[s]}"></div></div><div class="bar-value" style="color:${sColors[s]}">${c}</div></div>`; }).join('');
+            const cats = [...new Set(assets.map(a => a.category))];
+            const maxCat = Math.max(...cats.map(c => assets.filter(a => a.category === c).length), 1);
+            document.getElementById('chart-category').innerHTML = cats.map(c => { const cnt = assets.filter(a => a.category === c).length; return `<div class="bar-item"><div class="bar-label">${c}</div><div class="bar-track"><div class="bar-fill" style="width:${(cnt / maxCat) * 100}%;background:var(--accent)"></div></div><div class="bar-value">${cnt}</div></div>`; }).join('');
+            const locs = [...new Set(assets.map(a => a.location).filter(Boolean))];
+            const maxLoc = Math.max(...locs.map(l => assets.filter(a => a.location === l).length), 1);
+            document.getElementById('chart-location').innerHTML = locs.slice(0, 7).map(l => { const cnt = assets.filter(a => a.location === l).length; return `<div class="bar-item"><div class="bar-label" style="font-size:10px;width:80px">${l.length > 12 ? l.slice(0, 12) + '…' : l}</div><div class="bar-track"><div class="bar-fill" style="width:${(cnt / maxLoc) * 100}%;background:var(--purple)"></div></div><div class="bar-value">${cnt}</div></div>`; }).join('');
+            const depList = assets.map(a => ({ a, d: calcDepreciation(a) })).sort((x, y) => y.d.accDep - x.d.accDep).slice(0, 6);
+            const maxDep = depList[0]?.d.accDep || 1;
+            document.getElementById('chart-dep').innerHTML = depList.map(({ a, d }) => `<div class="bar-item"><div class="bar-label" style="font-size:10px;width:80px">${a.name.length > 12 ? a.name.slice(0, 12) + '…' : a.name}</div><div class="bar-track"><div class="bar-fill" style="width:${(d.accDep / maxDep) * 100}%;background:var(--danger)"></div></div><div class="bar-value" style="font-size:10px;color:var(--danger)">₱${fmtShort(d.accDep)}</div></div>`).join('');
+            document.getElementById('cat-report-table').innerHTML = cats.map(c => { const list = assets.filter(a => a.category === c); const tc = list.reduce((s, a) => s + (+a.purchaseCost || 0), 0); let tn = 0, td = 0, ta = 0; list.forEach(a => { const d = calcDepreciation(a); tn += d.bookValue; td += d.accDep; ta += d.yearsElapsed; }); return `<tr><td><strong>${c}</strong></td><td>${list.length}</td><td style="font-family:var(--font-mono)">₱${fmt(tc)}</td><td style="font-family:var(--font-mono);color:var(--success)">₱${fmt(tn)}</td><td style="font-family:var(--font-mono);color:var(--danger)">₱${fmt(td)}</td><td>${list.length ? (ta / list.length).toFixed(1) : 0} yrs</td></tr>`; }).join('');
+            document.getElementById('cost-report-table').innerHTML = assets.map(a => { const d = calcDepreciation(a); return `<tr><td><strong>${a.name}</strong><br><span class="mono" style="font-size:11px">${a.id}</span></td><td style="font-family:var(--font-mono)">₱${fmt(a.purchaseCost)}</td><td style="font-family:var(--font-mono)">₱${fmt(a.salvageValue)}</td><td>${a.usefulLife}y</td><td style="font-family:var(--font-mono);color:var(--warning)">₱${fmt(d.monthlyDep)}</td><td style="font-family:var(--font-mono);color:var(--danger)">₱${fmt(d.annualDep)}</td><td>${d.remainingLife > 0 ? d.remainingLife.toFixed(1) + 'y' : '<span style="color:var(--danger)">Done</span>'}</td></tr>`; }).join('');
+        }
+
+        // ═══════════════════════════════════════
+        // AUDIT
+        // ═══════════════════════════════════════
+        function renderAudit() {
+            const q = (document.getElementById('audit-search')?.value || '').toLowerCase();
+            const filtered = auditLog.filter(l => !q || l.detail.toLowerCase().includes(q) || l.action.toLowerCase().includes(q));
+            const tc = { info: 'blue', success: 'green', warning: 'yellow', danger: 'red' };
+            document.getElementById('audit-list').innerHTML = filtered.length ? filtered.map(l => `<div class="audit-item"><div class="audit-dot ${tc[l.type] || 'blue'}"></div><div><div class="audit-text"><strong>${l.action}</strong> — ${l.detail}</div><div class="audit-meta">${l.user} · ${new Date(l.ts).toLocaleString()}</div></div></div>`).join('') : `<div class="table-empty"><div class="empty-icon">📋</div>No entries.</div>`;
+        }
+        function clearAudit() { if (!confirm('Clear all audit entries?')) return; auditLog = []; saveAudit(); renderAudit(); showToast('Audit cleared', 'info'); }
+
+        // ═══════════════════════════════════════
+        // MODAL: ADD/EDIT
+        // ═══════════════════════════════════════
+        function openAddModal() {
+            editingId = null;
+            document.getElementById('modal-title').textContent = 'Add New Asset';
+            document.getElementById('save-btn').textContent = 'Save Asset';
+            clearForm();
+            switchModalTab(document.querySelector('#modal-asset .tab'), 'mtab-info');
+            document.getElementById('modal-asset').classList.add('open');
+        }
+        function openEditModal(id) {
+            const a = assets.find(x => x.id === id); if (!a) return;
+            editingId = id;
+            document.getElementById('modal-title').textContent = 'Edit — ' + a.id;
+            document.getElementById('save-btn').textContent = 'Update Asset';
+            const fv = (fId, v) => { const el = document.getElementById(fId); if (el) el.value = v || ''; };
+            fv('f-name', a.name); fv('f-category', a.category); fv('f-serial', a.serial); fv('f-brand', a.brand);
+            fv('f-status', a.status); fv('f-assigned', a.assignedTo); fv('f-location', a.location); fv('f-department', a.department);
+            fv('f-purchase-date', a.purchaseDate); fv('f-cost', a.purchaseCost); fv('f-salvage', a.salvageValue || 0);
+            fv('f-life', a.usefulLife || 5); fv('f-dep-method', a.depMethod); fv('f-warranty', a.warranty);
+            fv('f-vendor', a.vendor); fv('f-po', a.po); fv('f-notes', a.notes); fv('f-condition', a.condition);
+            fv('f-last-maint', a.lastMaint); fv('f-next-maint', a.nextMaint); fv('f-maint-cost', a.maintCost || 0);
+            switchModalTab(document.querySelector('#modal-asset .tab'), 'mtab-info');
+            document.getElementById('modal-asset').classList.add('open');
+        }
+        function clearForm() {
+            ['f-name', 'f-serial', 'f-brand', 'f-assigned', 'f-location', 'f-department', 'f-vendor', 'f-po', 'f-notes'].forEach(id => { const e = document.getElementById(id); if (e) e.value = ''; });
+            const sv = (id, v) => { const e = document.getElementById(id); if (e) e.value = v; };
+            sv('f-category', 'Hardware'); sv('f-status', 'available'); sv('f-purchase-date', new Date().toISOString().slice(0, 10));
+            sv('f-cost', ''); sv('f-salvage', 0); sv('f-life', 5); sv('f-dep-method', 'straight-line');
+            sv('f-warranty', ''); sv('f-condition', 'Good'); sv('f-last-maint', ''); sv('f-next-maint', ''); sv('f-maint-cost', 0);
+        }
+        function saveAsset() {
+            const name = document.getElementById('f-name').value.trim();
+            const cost = document.getElementById('f-cost').value;
+            const purchaseDate = document.getElementById('f-purchase-date').value;
+            if (!name) { showToast('Asset name is required.', 'error'); return; }
+            if (!cost) { showToast('Purchase cost is required.', 'error'); return; }
+            if (!purchaseDate) { showToast('Purchase date is required.', 'error'); return; }
+            const data = {
+                name, category: document.getElementById('f-category').value, serial: document.getElementById('f-serial').value,
+                brand: document.getElementById('f-brand').value, status: document.getElementById('f-status').value,
+                assignedTo: document.getElementById('f-assigned').value, location: document.getElementById('f-location').value,
+                department: document.getElementById('f-department').value, purchaseDate, purchaseCost: parseFloat(cost) || 0,
+                salvageValue: parseFloat(document.getElementById('f-salvage').value) || 0,
+                usefulLife: parseFloat(document.getElementById('f-life').value) || 5,
+                depMethod: document.getElementById('f-dep-method').value, warranty: document.getElementById('f-warranty').value,
+                vendor: document.getElementById('f-vendor').value, po: document.getElementById('f-po').value,
+                notes: document.getElementById('f-notes').value, condition: document.getElementById('f-condition').value,
+                lastMaint: document.getElementById('f-last-maint').value, nextMaint: document.getElementById('f-next-maint').value,
+                maintCost: parseFloat(document.getElementById('f-maint-cost').value) || 0,
+            };
+            if (editingId) {
+                const idx = assets.findIndex(a => a.id === editingId); data.id = editingId; assets[idx] = data;
+                addAudit('Updated', `${data.name} (${data.id}) updated`, 'info');
+                showToast(`✅ "${data.name}" updated`, 'success');
+            } else {
+                data.id = 'AST-' + (Math.max(0, ...assets.map(a => parseInt(a.id.split('-')[1] || 0))) + 1).toString().padStart(3, '0');
+                assets.push(data); addAudit('Added', `${data.name} (${data.id}) added`, 'success');
+                showToast(`✅ "${data.name}" added`, 'success');
+            }
+            saveAssets(); closeModal('modal-asset');
+            if (currentView === 'dashboard') renderDashboard();
+            else if (currentView === 'assets') renderAssets();
+            else if (currentView === 'depreciation') renderDepreciation();
+        }
+
+        function deleteAsset(id) {
+            const a = assets.find(x => x.id === id);
+            if (!a || !confirm(`Delete "${a.name}"?`)) return;
+            assets = assets.filter(x => x.id !== id);
+            addAudit('Deleted', `${a.name} (${a.id}) deleted`, 'danger');
+            saveAssets(); showToast(`🗑 Deleted`, 'error');
+            renderAssets();
+        }
+
+        // ═══════════════════════════════════════
+        // DETAIL VIEW
+        // ═══════════════════════════════════════
+        function viewAsset(id) {
+            const a = assets.find(x => x.id === id); if (!a) return;
+            const d = calcDepreciation(a); const pct = Math.round(d.pct);
+            const bc = pct > 80 ? 'var(--danger)' : pct > 50 ? 'var(--warning)' : 'var(--success)';
+            const ml = { 'straight-line': 'Straight-Line (SLD)', 'declining-balance': 'Declining Balance (DBD)', 'sum-of-years': 'Sum-of-Years (SYD)', 'none': 'Non-depreciable' }[a.depMethod] || a.depMethod;
+            document.getElementById('detail-title').textContent = a.name;
+            document.getElementById('detail-body').innerHTML = `
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap">${statusBadge(a.status)}<span class="chip">${a.category}</span><span class="mono" style="font-size:11px">${a.id}</span></div>
+        <div class="detail-section"><div class="detail-section-title">General</div><div class="detail-grid">
+          <div class="detail-row"><div class="detail-key">Name</div><div class="detail-val">${a.name}</div></div>
+          <div class="detail-row"><div class="detail-key">Brand / Model</div><div class="detail-val">${a.brand || '—'}</div></div>
+          <div class="detail-row"><div class="detail-key">Serial No.</div><div class="detail-val" style="font-family:var(--font-mono);font-size:12px">${a.serial || '—'}</div></div>
+          <div class="detail-row"><div class="detail-key">Condition</div><div class="detail-val">${a.condition || '—'}</div></div>
+          <div class="detail-row"><div class="detail-key">Assigned To</div><div class="detail-val">${a.assignedTo || '—'}</div></div>
+          <div class="detail-row"><div class="detail-key">Location</div><div class="detail-val">${a.location || '—'}</div></div>
+          <div class="detail-row"><div class="detail-key">Department</div><div class="detail-val">${a.department || '—'}</div></div>
+        </div></div>
+        <div class="detail-section"><div class="detail-section-title">Financial</div><div class="detail-grid">
+          <div class="detail-row"><div class="detail-key">Purchase Date</div><div class="detail-val">${a.purchaseDate || '—'}</div></div>
+          <div class="detail-row"><div class="detail-key">Purchase Cost</div><div class="detail-val">₱${fmt(a.purchaseCost)}</div></div>
+          <div class="detail-row"><div class="detail-key">Salvage Value</div><div class="detail-val">₱${fmt(a.salvageValue)}</div></div>
+          <div class="detail-row"><div class="detail-key">Useful Life</div><div class="detail-val">${a.usefulLife} yrs</div></div>
+          <div class="detail-row"><div class="detail-key">Dep. Method</div><div class="detail-val" style="color:var(--purple)">${ml}</div></div>
+          <div class="detail-row"><div class="detail-key">Annual Dep.</div><div class="detail-val" style="color:var(--danger)">₱${fmt(d.annualDep)}</div></div>
+          <div class="detail-row"><div class="detail-key">Accumulated</div><div class="detail-val" style="color:var(--danger)">₱${fmt(d.accDep)}</div></div>
+          <div class="detail-row"><div class="detail-key">Net Book Value</div><div class="detail-val" style="color:var(--success)">₱${fmt(d.bookValue)}</div></div>
+        </div>
+        ${a.depMethod !== 'none' ? `<div style="margin-top:12px"><div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-muted);margin-bottom:4px"><span>Depreciation Progress</span><span>${pct}%</span></div><div class="dep-full-bar"><div class="dep-full-fill" style="width:${pct}%;background:${bc}"></div></div></div>` : ''}</div>
+        <div class="detail-section"><div class="detail-section-title">Procurement</div><div class="detail-grid">
+          <div class="detail-row"><div class="detail-key">Vendor</div><div class="detail-val">${a.vendor || '—'}</div></div>
+          <div class="detail-row"><div class="detail-key">PO / Invoice</div><div class="detail-val" style="font-family:var(--font-mono);font-size:12px">${a.po || '—'}</div></div>
+          <div class="detail-row"><div class="detail-key">Warranty Expiry</div><div class="detail-val">${a.warranty || '—'}</div></div>
+        </div></div>
+        <div class="detail-section"><div class="detail-section-title">Maintenance</div><div class="detail-grid">
+          <div class="detail-row"><div class="detail-key">Last Service</div><div class="detail-val">${a.lastMaint || '—'}</div></div>
+          <div class="detail-row"><div class="detail-key">Next Service</div><div class="detail-val">${a.nextMaint || '—'}</div></div>
+          <div class="detail-row"><div class="detail-key">Maint. Cost</div><div class="detail-val">₱${fmt(a.maintCost || 0)}</div></div>
+        </div></div>
+        ${a.notes ? `<div class="detail-section"><div class="detail-section-title">Notes</div><div style="font-size:13px;color:var(--text-muted);line-height:1.6">${a.notes}</div></div>` : ''}
+      `;
+            document.getElementById('detail-edit-btn').onclick = () => { closeModal('modal-detail'); openEditModal(id); };
+            document.getElementById('modal-detail').classList.add('open');
+        }
+
+        // ═══════════════════════════════════════
+        // EXPORT / IMPORT
+        // ═══════════════════════════════════════
+        function exportCSV() {
+            const headers = ['ID', 'Name', 'Category', 'Serial', 'Brand', 'Status', 'Assigned To', 'Location', 'Department', 'Purchase Date', 'Cost', 'Salvage', 'Useful Life', 'Dep Method', 'Book Value', 'Acc Dep', 'Warranty', 'Vendor', 'PO', 'Condition', 'Notes'];
+            const rows = assets.map(a => { const d = calcDepreciation(a); return [a.id, a.name, a.category, a.serial, a.brand, a.status, a.assignedTo, a.location, a.department, a.purchaseDate, a.purchaseCost, a.salvageValue, a.usefulLife, a.depMethod, d.bookValue.toFixed(2), d.accDep.toFixed(2), a.warranty, a.vendor, a.po, a.condition, a.notes].map(v => `"${(v || '').toString().replace(/"/g, '""')}"`).join(','); });
+            const csv = [headers.join(','), ...rows].join('\n');
+            const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+            const el = document.createElement('a'); el.href = url; el.download = `AssetCore_${new Date().toISOString().slice(0, 10)}.csv`; el.click(); URL.revokeObjectURL(url);
+            addAudit('Exported', `${assets.length} assets exported to CSV`, 'info');
+            showToast(`⬇ Exported ${assets.length} assets`, 'success');
+        }
+        function openImport() {
+            const input = document.createElement('input'); input.type = 'file'; input.accept = '.json';
+            input.onchange = e => { const file = e.target.files[0]; if (!file) return; const r = new FileReader(); r.onload = ev => { try { const data = JSON.parse(ev.target.result); if (Array.isArray(data)) { assets = data; saveAssets(); renderDashboard(); showToast(`⬆ Imported ${data.length} assets`, 'success'); addAudit('Imported', `${data.length} assets imported`, 'info'); } } catch { showToast('Invalid file', 'error'); } }; r.readAsText(file); };
+            input.click();
+        }
+
+        // ═══════════════════════════════════════
+        // HELPERS
+        // ═══════════════════════════════════════
+        function statusBadge(s) { const m = { available: 'badge-available', assigned: 'badge-assigned', maintenance: 'badge-maintenance', retired: 'badge-retired', lost: 'badge-lost' }; return `<span class="badge ${m[s] || ''}">${s.charAt(0).toUpperCase() + s.slice(1)}</span>`; }
+        function fmt(n) { return (parseFloat(n) || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+        function fmtShort(n) { n = parseFloat(n) || 0; if (n >= 1000000) return (n / 1000000).toFixed(1) + 'M'; if (n >= 1000) return (n / 1000).toFixed(0) + 'K'; return n.toFixed(0); }
+        function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+        function showToast(msg, type = 'info') { const t = document.createElement('div'); t.className = `toast ${type}`; t.textContent = msg; document.getElementById('toasts').appendChild(t); setTimeout(() => t.remove(), 3500); }
+        function switchTab(el, target) {
+            el.closest('.tabs').querySelectorAll('.tab').forEach(t => t.classList.remove('active')); el.classList.add('active');
+            ['rep-overview', 'rep-category', 'rep-cost'].forEach(id => { const e = document.getElementById(id); if (e) e.style.display = id === target ? '' : 'none'; });
+            if (target === 'rep-category' || target === 'rep-cost') renderReports();
+        }
+        function switchModalTab(el, target) {
+            document.querySelectorAll('#modal-asset .tab').forEach(t => t.classList.remove('active')); el.classList.add('active');
+            ['mtab-info', 'mtab-finance', 'mtab-notes'].forEach(id => { const e = document.getElementById(id); if (e) e.style.display = id === target ? '' : 'none'; });
+        }
+
+        // Close modals on backdrop tap
+        document.querySelectorAll('.modal-overlay').forEach(o => o.addEventListener('click', e => { if (e.target === o) o.classList.remove('open'); }));
+
+        // ─── Mobile "More" button routes ───
+        document.getElementById('bn-more').addEventListener('click', () => {
+            document.getElementById('modal-more').classList.add('open');
+        });
+
+        // ─── Show/hide topbar icon vs text ───
+        function updateTopbarBtns() {
+            const mobile = window.innerWidth <= 768;
+            document.querySelectorAll('.topbar-btn-text').forEach(el => el.style.display = mobile ? 'none' : '');
+            document.querySelectorAll('.topbar-btn-icon').forEach(el => el.style.display = mobile ? '' : 'none');
+        }
+        window.addEventListener('resize', updateTopbarBtns);
+        updateTopbarBtns();
+
+        // INIT
+        updateNavBadges();
+        renderDashboard();
     </script>
 </body>
 </html>
